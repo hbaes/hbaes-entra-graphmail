@@ -1,0 +1,29 @@
+# Roadmap
+
+Alle Aufgaben des Plugins „Graph Mail for Microsoft Entra ID“. Stand: Version 1.0.0. Die Vorgeschichte (1.3.0 bis 2.0.0) steht in der
+Roadmap von `hbaes-entrasync`.
+
+## Erledigt
+
+### 1.0.0 – Eigenständiges Plugin
+
+- [x] Versand, Mail-Protokoll, nicht zugestellte Mails, Wiederholung und SMTP aus `hbaes-entrasync` 2.0.0 herausgelöst
+- [x] Eigene Zugangsdaten (Secret verschlüsselt), sonst die von Sync for Microsoft Entra ID
+- [x] Übernahme von Einstellungen und Protokoll aus 1.x und 2.x, Warten auf Version 3.0.0
+- [x] Mails für die Zusammenfassung von Sync for Microsoft Entra ID
+- [x] Deutsch, Englisch (`en_US`, `en_GB`)
+- [x] Tests (`tests/`)
+
+## Offen
+
+- [ ] Screenshots für wordpress.org
+
+### Bekannte Einschränkungen
+
+- [ ] Der Ablauf eines eigenen Client-Secrets wird nicht überwacht (nur der des Secrets von Sync for Microsoft Entra ID)
+- [ ] Automatische Wiederholung: `wp_mail()` meldet die ursprüngliche Mail als gescheitert, auch wenn sie später zugestellt
+      wird. Abhilfe: „SMTP sofort“
+- [ ] Anhänge zusammen höchstens 150 MB (über 3 MB nur mit `Mail.ReadWrite`, dann immer in „Gesendete Elemente“), eigene
+      Header nur mit Präfix `X-`, der Anzeigename des Absenders kann von Exchange ersetzt werden
+- [ ] Wird `HBAES_ENTRA_GRAPHMAIL_SCHLUESSEL` gesetzt oder geändert, sind gespeicherte Mails, SMTP-Passwort und Client-Secret
+      unlesbar
