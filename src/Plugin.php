@@ -119,13 +119,7 @@ final class Plugin {
 		$this->secretablauf->registrieren();
 		add_filter( 'hbaes_entrasync_bericht_mails', array( $this->mailprotokoll, 'zusammenfassung' ), 10, 3 );
 
-		// Übersetzungen aus languages/ (Quellsprache der Texte ist Deutsch).
-		add_action(
-			'init',
-			static function (): void {
-				load_plugin_textdomain( 'hbaes-entra-graphmail', false, dirname( plugin_basename( HBAES_ENTRA_GRAPHMAIL_FILE ) ) . '/languages' );
-			}
-		);
+		// Übersetzungen aus languages/ lädt WordPress ab 6.8 selbst über „Domain Path“ im Plugin-Header (Quellsprache ist Deutsch).
 
 		if ( is_admin() ) {
 			( new Admin\Einstellungsseite( $this->einstellungen, $this->mailversand, $this->mailprotokoll, $this->smtp, $this->secretablauf ) )->registrieren();
