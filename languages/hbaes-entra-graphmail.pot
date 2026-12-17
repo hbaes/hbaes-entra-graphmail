@@ -428,9 +428,12 @@ msgstr ""
 msgid "SMTP-Ausweichweg"
 msgstr ""
 
-#: src/Admin/Einstellungsseite.php:602
 #: src/Admin/NichtZugestellt.php:395
 msgid "An"
+msgstr ""
+
+#: src/Admin/Einstellungsseite.php:602
+msgid "Eingeschaltet"
 msgstr ""
 
 #: src/Admin/Einstellungsseite.php:602

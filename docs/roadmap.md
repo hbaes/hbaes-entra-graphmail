@@ -13,10 +13,11 @@ Roadmap von `hbaes-entrasync`.
 - [x] Mails für die Zusammenfassung von Sync for Microsoft Entra ID
 - [x] Deutsch, Englisch (`en_US`, `en_GB`)
 - [x] Tests (`tests/`)
+- [x] Screenshots für wordpress.org (`.wordpress-org/`, Demo-Daten)
 
 ## Offen
 
-- [ ] Screenshots für wordpress.org
+- [ ] (keine offenen Wünsche)
 
 ### Bekannte Einschränkungen
 

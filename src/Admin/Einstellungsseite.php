@@ -599,7 +599,7 @@ final class Einstellungsseite {
 			),
 			array(
 				'titel'  => __( 'SMTP-Ausweichweg', 'hbaes-entra-graphmail' ),
-				'wert'   => $smtp ? __( 'An', 'hbaes-entra-graphmail' ) : __( 'Aus', 'hbaes-entra-graphmail' ),
+				'wert'   => $smtp ? __( 'Eingeschaltet', 'hbaes-entra-graphmail' ) : __( 'Aus', 'hbaes-entra-graphmail' ),
 				'zusatz' => $werte['mail_wiederholen'] ? __( 'Wiederholung an', 'hbaes-entra-graphmail' ) : __( 'Wiederholung aus', 'hbaes-entra-graphmail' ),
 				'stufe'  => $smtp ? 'ok' : 'neutral',
 				'tab'    => 'mail',

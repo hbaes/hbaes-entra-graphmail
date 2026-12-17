@@ -71,6 +71,14 @@ Update it to 3.0.0 and activate this plugin. Settings, SMTP password, mail log a
 
 Not by this plugin. If you use the credentials of Sync for Microsoft Entra ID, that plugin warns you before the secret expires.
 
+== Screenshots ==
+
+1. Sending through Microsoft Graph, automatic retries and SMTP fallback.
+2. Mail log with recipients, subject, method, duration and errors, never the content.
+3. Undelivered mail: view, resend or discard.
+4. Content of an undelivered mail.
+5. Credentials of the app registration.
+
 == Changelog ==
 
 = 1.0.0 =

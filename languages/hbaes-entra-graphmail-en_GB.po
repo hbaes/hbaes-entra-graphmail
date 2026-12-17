@@ -427,10 +427,13 @@ msgstr "Server (WordPress)"
 msgid "SMTP-Ausweichweg"
 msgstr "SMTP fallback"
 
-#: src/Admin/Einstellungsseite.php:602
 #: src/Admin/NichtZugestellt.php:395
 msgid "An"
 msgstr "To"
+
+#: src/Admin/Einstellungsseite.php:602
+msgid "Eingeschaltet"
+msgstr "On"
 
 #: src/Admin/Einstellungsseite.php:602
 msgid "Aus"
