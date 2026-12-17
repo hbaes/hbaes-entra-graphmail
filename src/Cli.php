@@ -24,12 +24,14 @@ final class Cli {
 	 * @param Mailversand   $mailversand   Mailversand.
 	 * @param MailProtokoll $mailprotokoll Mail-Protokoll.
 	 * @param SmtpVersand   $smtp          SMTP als Ausweichweg.
+	 * @param SecretAblauf  $secretablauf  Ablauf des Client-Secrets.
 	 */
 	public function __construct(
 		private readonly Einstellungen $einstellungen,
 		private readonly Mailversand $mailversand,
 		private readonly MailProtokoll $mailprotokoll,
-		private readonly SmtpVersand $smtp
+		private readonly SmtpVersand $smtp,
+		private readonly SecretAblauf $secretablauf
 	) {}
 
 	/**
@@ -47,6 +49,7 @@ final class Cli {
 		);
 		$naechst  = wp_next_scheduled( Mailversand::WIEDERHOLEN_HOOK );
 		\WP_CLI::log( 'Zugangsdaten:      ' . ( $herkunft[ $this->einstellungen->herkunft() ] ?? 'unvollständig' ) );
+		\WP_CLI::log( 'Secret läuft ab:   ' . $this->secret_ablauf_text() );
 		\WP_CLI::log(
 			'E-Mail über Graph: ' . ( $this->mailversand->aktiv()
 				? 'an, als ' . $werte['mail_absender'] . ( $werte['mail_gesendete_speichern'] ? ', in Gesendete Elemente' : '' )
@@ -60,6 +63,24 @@ final class Cli {
 		\WP_CLI::log( 'Nicht zugestellt:  ' . $this->mailprotokoll->anzahl_nicht_zugestellt() );
 	}
 
+	/**
+	 * Ablauf des Client-Secrets für status: Datum, Resttage und Quelle bzw. warum er unbekannt ist.
+	 *
+	 * @return string
+	 */
+	private function secret_ablauf_text(): string {
+		if ( ! $this->einstellungen->vollstaendig() ) {
+			return '–';
+		}
+		$ablauf = $this->secretablauf->ablauf();
+		if ( null === $ablauf ) {
+			$stand = $this->secretablauf->stand( false );
+			return 'unbekannt' . ( null !== $stand && '' !== $stand['fehler'] ? ' (' . $stand['fehler'] . ')' : ' (verwendetes Secret in Entra ID nicht gefunden)' );
+		}
+		return wp_date( 'Y-m-d', $ablauf['ende'] )
+			. ( $ablauf['tage'] < 0 ? ' (abgelaufen' : ' (in ' . $ablauf['tage'] . ' Tagen' )
+			. ', ' . ( 'graph' === $ablauf['quelle'] ? 'aus Entra ID' : 'von Hand eingetragen' ) . ')';
+	}
 	/**
 	 * Sendet eine Testmail über Microsoft Graph bzw. direkt per SMTP.
 	 *

@@ -1,6 +1,6 @@
 # Schnittstellen (API-Spezifikation)
 
-Alle Schnittstellen des Plugins „Graph Mail for Microsoft Entra ID“. Stand: Version 1.0.0. Das Datenbankschema steht in
+Alle Schnittstellen des Plugins „Graph Mail for Microsoft Entra ID“. Stand: Version 1.1.0. Das Datenbankschema steht in
 [architecture.md](architecture.md). Keine REST-Routen, keine AJAX-Endpunkte, nichts im Frontend.
 
 ## Seite im Backend
@@ -10,8 +10,8 @@ Statusübersicht. Formulare schicken `_tab` mit, `Einstellungen::bereinigen()` �
 
 | Tab | Inhalt |
 |---|---|
-| `mail` | Versand an/aus, Absenderpostfach, Gesendete Elemente, Immer CC/BCC, Wiederholung, SMTP, Testmails |
-| `verbindung` | Mandanten-ID, Client-ID, Client-Secret, Herkunft der verwendeten Zugangsdaten |
+| `verbindung` | „Entra ID“: Mandanten-ID, Client-ID, Client-Secret mit Ablauf (Entra ID bzw. Datum von Hand, weitere Secrets der App, „Jetzt prüfen“), Erinnerung per E-Mail, Herkunft der verwendeten Zugangsdaten. Standard-Tab, solange die Zugangsdaten unvollständig sind |
+| `mail` | Versand an/aus, Absenderpostfach, Gesendete Elemente, Immer CC/BCC, Wiederholung, SMTP, Testmails. Sonst der Standard-Tab |
 | `protokoll` | Die letzten 50 Mails |
 | `nichtzugestellt` | Gespeicherte Mails: *Ansehen* (Popup), *Erneut senden*, *Verwerfen* |
 | `ueber` | Version, Autor, Voraussetzungen, Lizenz, Funktionen |
@@ -44,11 +44,16 @@ Ablauf: Rechteprüfung (`manage_options`, sonst 403), `check_admin_referer()`, d
 Ergebnis wird 60 s im Transient `hbaes_entra_graphmail_testmail_<user_id>` gehalten, danach folgt der Redirect auf den Tab
 `mail`.
 
+### `hbaes_entra_graphmail_secret_pruefen`
+
+GET mit `_wpnonce` (Link „Jetzt prüfen“ auf dem Tab *Entra ID*). Rechteprüfung (`manage_options`, sonst 403),
+`check_admin_referer()`, dann `SecretAblauf::aktualisieren()` und Redirect auf den Tab `verbindung`.
+
 ## WP-CLI
 
 | Befehl | Wirkung |
 |---|---|
-| `studio wp graphmail status` | Herkunft der Zugangsdaten (nie das Secret), Versand, Wiederholung, SMTP, Zahl nicht zugestellter Mails |
+| `studio wp graphmail status` | Herkunft der Zugangsdaten (nie das Secret), Ablauf des Secrets, Versand, Wiederholung, SMTP, Zahl nicht zugestellter Mails |
 | `studio wp graphmail testmail <an> [--smtp]` | Testmail über Graph bzw. direkt per SMTP. Exit-Code 1 bei Fehlern |
 | `studio wp graphmail protokoll [--anzahl=<n>] [--format=table\|csv\|json]` | Mail-Protokoll ohne Inhalt (Standard 20) |
 
@@ -62,8 +67,9 @@ Ergebnis wird 60 s im Transient `hbaes_entra_graphmail_testmail_<user_id>` gehal
 | `hbaes_entra_graphmail_smtp_versand` | Filter | `true\|string\|null $ergebnis`, `PHPMailer $mailer` | Vor dem SMTP-Verbindungsaufbau. `null` = normal senden, `true` = erledigt, Text = Fehler |
 | `hbaes_entra_graphmail_drosselung_wartezeit` | Filter | `int $sekunden`, `int $code`, `int $versuch`, `string $url` | Vor jeder Wiederholung nach 429/503. 0 = sofort (Tests) |
 | `hbaes_entra_graphmail_drosselung_budget` | Filter | `int $sekunden` (Standard 60) | Höchste Wartezeit je Mail |
+| `hbaes_entra_graphmail_secret_warntage` | Filter | `int $tage` (Standard 30) | Ab wie vielen Tagen vor Ablauf des Client-Secrets gewarnt wird |
 | `hbaes_entra_graphmail_wiederholen` | Cron-Action (einmalig) | – | Fällige nicht zugestellte Mails erneut senden |
-| `hbaes_entra_graphmail_aufraeumen` | Cron-Action (täglich) | – | Protokoll aufräumen, Wiederholung nachplanen |
+| `hbaes_entra_graphmail_aufraeumen` | Cron-Action (täglich) | – | Protokoll aufräumen, Wiederholung nachplanen, Ablauf des Secrets abfragen, ggf. Erinnerungsmail |
 
 ### Vom Plugin genutzt
 
@@ -84,6 +90,9 @@ Option `hbaes_entra_graphmail_einstellungen` (Array, Autoload aus), bereinigt du
 | `mandant_id` | string | `''` | Mandanten-GUID oder Domäne |
 | `client_id` | string | `''` | GUID, sonst `''` |
 | `client_secret` | string | `''` | Verschlüsselt (`Tresor`). Leeres Feld behält, `client_secret_loeschen` löscht. Die Konstante hat Vorrang |
+| `secret_ablauf` | string | `''` | Ablaufdatum von Hand (`JJJJ-MM-TT`, ungültig = leer). Gilt nur, wenn Entra ID kein Datum liefert |
+| `secret_erinnerung` | bool | `true` | Checkbox. Tägliche Erinnerungsmail ab 14 Tagen vor Ablauf (nur eigene Zugangsdaten) |
+| `secret_erinnerung_an` | string[] | `[]` | Empfänger der Erinnerung, Bereinigung wie `mail_immer_cc`. Leer = `admin_email` |
 | `mail_aktiv` | bool | `false` | Checkbox (Tab *E-Mail*). `wp_mail()` über Graph senden |
 | `mail_absender` | string | `''` | Absenderpostfach (`sanitize_email()`, klein). Ohne gültige Adresse ist der Versand über Graph aus |
 | `mail_gesendete_speichern` | bool | `true` | Checkbox. `saveToSentItems` beim Versand |
@@ -118,6 +127,9 @@ Zugriff über `\Hbaes\EntraGraphmail\Plugin::instanz()`:
 |---|---|---|
 | `->einstellungen->herkunft()` | `string` | `eigene`, `entrasync` oder `''` (unvollständig) |
 | `->einstellungen->mandant_id()` / `->client_id()` / `->client_secret()` / `->vollstaendig()` | `string` / `bool` | Verwendete Zugangsdaten |
+| `->secretablauf->ablauf( bool $abrufen = true )` / `->stand( bool $abrufen = true )` / `->aktualisieren()` / `->zuruecksetzen()` | `?array` / `?array` / `array` / `void` | Ablauf des verwendeten Secrets (`ende`, `tage`, `quelle` `graph` bzw. `manuell`, `name`), gespeicherter Stand, neu abfragen, verwerfen |
+| `->secretablauf->zustaendig()` / `->erinnern()` / `->empfaenger( int $tage )` | `bool` / `string[]` / `string[]` | Ob dieses Plugin warnt und erinnert (eigene Zugangsdaten) / Erinnerungsmail senden (Empfänger zurück) / Empfänger |
+| `->graph->secrets_abrufen()` | `array[]` | Secrets der App (`name`, `hinweis`, `start`, `ende`), nach Ablauf sortiert. Wirft `GraphFehler` |
 | `->mailprotokoll->zusammenfassung( mixed $vorher, int $von, int $bis )` | `array` | Gesendete (Anzahl) und gescheiterte Mails eines Zeitraums, ohne Auslöser `bericht` |
 | `->mailversand->ausloeser_setzen( mixed $ausloeser = '' )` | `void` | Auslöser der folgenden Mails im Protokoll |
 | `->uebernahme->ausfuehren()` | `array` | Maildaten aus Sync for Microsoft Entra ID übernehmen (`einstellungen`, `zeilen`, `fertig`) |
@@ -148,11 +160,13 @@ Token per Client-Credentials-Flow (`scope=https://graph.microsoft.com/.default`)
 | Anhang bis 3 MB | `POST /v1.0/users/{mail_absender}/messages/{id}/attachments` (`fileAttachment`) |
 | Upload-Session | `POST …/messages/{id}/attachments/createUploadSession` mit `AttachmentItem` (`attachmentType`, `name`, `size`, `contentType`, `isInline`, `contentId`), dann `PUT {uploadUrl}` je Teil mit `Content-Range`, ohne `Authorization` |
 | Entwurf senden / löschen | `POST …/messages/{id}/send` (202) bzw. `DELETE …/messages/{id}` bei Fehlern |
+| Secrets der eigenen App (Ablauf) | `GET /v1.0/applications(appId='{client_id}')?$select=passwordCredentials` (nur Metadaten) |
 
 | Berechtigung | Wann |
 |---|---|
 | `Mail.Send` | immer. Nicht in Entra ID erteilen (gilt dort für jedes Postfach), sondern per RBAC for Applications als Exchange-Rolle `Application Mail.Send` nur für das Absenderpostfach (Management Scope). Entra ID und Exchange addieren ihre Rechte |
 | `Mail.ReadWrite` | nur für Anhänge über 3 MB (Entwurf und Upload-Session). Ebenso nur als Exchange-Rolle `Application Mail.ReadWrite` mit demselben Scope, nicht in Entra ID. Fehlt sie, scheitern nur diese Mails. Befehle im README (Installation, Schritt 3) |
+| `Application.Read.All` | optional, für das Ablaufdatum des Client-Secrets. Anwendungsberechtigung in Entra ID, liest Metadaten aller App-Registrierungen. Ohne sie: Datum von Hand |
 
 ## Fehlermeldungen
 
@@ -160,6 +174,7 @@ Token per Client-Credentials-Flow (`scope=https://graph.microsoft.com/.default`)
 |---|---|
 | `Graph-Fehler 403: … Mail.Send …` (Mail-Protokoll, Status `fehler`) | `Mail.Send` fehlt, keine Administratorzustimmung, oder eine Exchange-Zugriffsrichtlinie erlaubt das Postfach nicht |
 | `Graph-Fehler 403: … Mail.ReadWrite …` (Mail-Protokoll, Verfahren `upload`) | Anhänge über 3 MB ohne `Mail.ReadWrite` bzw. ohne Freigabe für das Postfach. Der Entwurf wird gelöscht |
+| `Graph-Fehler 403: … Application.Read.All …` (Tab *Entra ID*) | Ablaufdatum nicht lesbar. Berechtigung erteilen oder Datum von Hand eintragen |
 | `Graph-Fehler 404: …` (Mail-Protokoll) | Absenderpostfach gibt es nicht bzw. es hat keine Exchange-Online-Lizenz |
 | `Anhänge sind größer als 150 MB (Grenze von Exchange Online).` (Mail-Protokoll) | Anhänge zu groß, die Mail wird nicht gesendet |
 | `Vor dem Versand: …` (Mail-Protokoll) | `wp_mail()` scheiterte vor Graph, z. B. an einer ungültigen Adresse |

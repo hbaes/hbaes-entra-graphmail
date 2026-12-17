@@ -29,6 +29,9 @@ final class Einstellungen {
 		'mandant_id'               => '',
 		'client_id'                => '',
 		'client_secret'            => '',
+		'secret_ablauf'            => '',
+		'secret_erinnerung'        => true,
+		'secret_erinnerung_an'     => array(),
 		'mail_aktiv'               => false,
 		'mail_absender'            => '',
 		'mail_gesendete_speichern' => true,
@@ -56,7 +59,7 @@ final class Einstellungen {
 
 	/** Felder je Tab der Einstellungsseite (bereinigen() übernimmt nur die Felder des abgeschickten Tabs). */
 	public const TABS = array(
-		'verbindung' => array( 'mandant_id', 'client_id', 'client_secret' ),
+		'verbindung' => array( 'mandant_id', 'client_id', 'client_secret', 'secret_ablauf', 'secret_erinnerung', 'secret_erinnerung_an' ),
 		'mail'       => array(
 			'mail_aktiv',
 			'mail_absender',
@@ -214,6 +217,10 @@ final class Einstellungen {
 			'mandant_id'               => (string) preg_replace( '/[^A-Za-z0-9.\-]/', '', (string) ( $eingabe['mandant_id'] ?? '' ) ),
 			'client_id'                => self::guid( $eingabe['client_id'] ?? '' ),
 			'client_secret'            => self::geheim( $eingabe, 'client_secret', (string) $alt['client_secret'], __( 'Das Client-Secret konnte nicht verschlüsselt werden (OpenSSL fehlt) und wurde nicht gespeichert.', 'hbaes-entra-graphmail' ) ),
+			// Ablaufdatum von Hand (JJJJ-MM-TT), gilt nur, wenn Entra ID keins liefert.
+			'secret_ablauf'            => null !== SecretAblauf::datum( trim( (string) ( $eingabe['secret_ablauf'] ?? '' ) ) ) ? trim( (string) $eingabe['secret_ablauf'] ) : '',
+			'secret_erinnerung'        => ! empty( $eingabe['secret_erinnerung'] ),
+			'secret_erinnerung_an'     => in_array( 'secret_erinnerung_an', $felder, true ) ? self::adressen_bereinigen( $eingabe['secret_erinnerung_an'] ?? '', __( 'Erinnerung an', 'hbaes-entra-graphmail' ) ) : array(),
 			'mail_aktiv'               => ! empty( $eingabe['mail_aktiv'] ),
 			'mail_absender'            => strtolower( (string) sanitize_email( (string) ( $eingabe['mail_absender'] ?? '' ) ) ),
 			'mail_gesendete_speichern' => ! empty( $eingabe['mail_gesendete_speichern'] ),
@@ -272,7 +279,7 @@ final class Einstellungen {
 	}
 
 	/**
-	 * Adressliste (Immer CC/BCC): getrennt durch Komma, Semikolon, Leerzeichen oder Zeilenumbruch. Gültige Adressen klein
+	 * Adressliste (Immer CC/BCC, Erinnerung): getrennt durch Komma, Semikolon, Leerzeichen oder Zeilenumbruch. Gültige Adressen klein
 	 * und ohne Duplikate, höchstens MAX_IMMER_ADRESSEN. Ungültige werden verworfen und gemeldet.
 	 *
 	 * @param mixed  $eingabe Text oder Array.
@@ -298,7 +305,7 @@ final class Einstellungen {
 				self::OPTION,
 				'hbaes_entra_graphmail_' . sanitize_key( $feld ),
 				sprintf(
-					/* translators: 1: Feld (Immer CC/BCC), 2: verworfene Einträge */
+					/* translators: 1: Feld (z. B. Immer CC), 2: verworfene Einträge */
 					__( '%1$s: ungültige Adressen verworfen: %2$s', 'hbaes-entra-graphmail' ),
 					$feld,
 					implode( ', ', $verworfen )

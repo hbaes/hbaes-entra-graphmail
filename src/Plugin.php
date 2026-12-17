@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Plugin {
 
-	/** Täglicher Cron: Mail-Protokoll aufräumen, fehlende Wiederholungen nachplanen. */
+	/** Täglicher Cron: Mail-Protokoll aufräumen, Wiederholungen nachplanen, Ablauf des Secrets prüfen. */
 	public const AUFRAEUMEN_HOOK = 'hbaes_entra_graphmail_aufraeumen';
 
 	/** Ab dieser Version verschickt Sync for Microsoft Entra ID selbst keine Mails mehr über Graph. */
@@ -66,6 +66,13 @@ final class Plugin {
 	public readonly Mailversand $mailversand;
 
 	/**
+	 * Ablauf des Client-Secrets mit Warnung und Erinnerung.
+	 *
+	 * @var SecretAblauf
+	 */
+	public readonly SecretAblauf $secretablauf;
+
+	/**
 	 * Übernahme der Maildaten aus Sync for Microsoft Entra ID 2.x.
 	 *
 	 * @var Uebernahme
@@ -81,6 +88,7 @@ final class Plugin {
 		$this->mailprotokoll = new MailProtokoll();
 		$this->smtp          = new SmtpVersand( $this->einstellungen );
 		$this->mailversand   = new Mailversand( $this->einstellungen, $this->graph, $this->mailprotokoll, $this->smtp );
+		$this->secretablauf  = new SecretAblauf( $this->einstellungen, $this->graph );
 		$this->uebernahme    = new Uebernahme( $this->mailprotokoll );
 	}
 
@@ -108,6 +116,7 @@ final class Plugin {
 
 		add_action( self::AUFRAEUMEN_HOOK, array( $this->mailprotokoll, 'aufraeumen' ) );
 		add_action( 'init', array( $this, 'aufraeumen_planen' ) );
+		$this->secretablauf->registrieren();
 		add_filter( 'hbaes_entrasync_bericht_mails', array( $this->mailprotokoll, 'zusammenfassung' ), 10, 3 );
 
 		// Übersetzungen aus languages/ (Quellsprache der Texte ist Deutsch).
@@ -119,12 +128,12 @@ final class Plugin {
 		);
 
 		if ( is_admin() ) {
-			( new Admin\Einstellungsseite( $this->einstellungen, $this->mailversand, $this->mailprotokoll, $this->smtp ) )->registrieren();
+			( new Admin\Einstellungsseite( $this->einstellungen, $this->mailversand, $this->mailprotokoll, $this->smtp, $this->secretablauf ) )->registrieren();
 			( new Admin\Hinweise( $this->einstellungen, $this->mailversand ) )->registrieren();
 		}
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
-			\WP_CLI::add_command( 'graphmail', new Cli( $this->einstellungen, $this->mailversand, $this->mailprotokoll, $this->smtp ) );
+			\WP_CLI::add_command( 'graphmail', new Cli( $this->einstellungen, $this->mailversand, $this->mailprotokoll, $this->smtp, $this->secretablauf ) );
 		}
 	}
 
@@ -193,9 +202,11 @@ final class Plugin {
 	public function deinstallieren(): void {
 		$this->deaktivieren();
 		delete_transient( $this->graph->token_schluessel() );
+		$this->secretablauf->zuruecksetzen();
 		$this->mailprotokoll->tabelle_loeschen();
 		delete_option( Einstellungen::OPTION );
 		delete_option( MailProtokoll::OPTION_SCHEMA );
+		delete_option( SecretAblauf::OPTION_ERINNERT );
 		delete_option( Uebernahme::OPTION );
 		delete_option( Uebernahme::SPERRE );
 	}

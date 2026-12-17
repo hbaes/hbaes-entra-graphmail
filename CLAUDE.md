@@ -50,6 +50,11 @@ studio wp graphmail protokoll [--anzahl=20] [--format=table|csv|json]
   Tests: `sendMail` und gesendete Entwürfe landen im Mock in `$GLOBALS['az_mails']`, Entwürfe und Uploads in
   `az_entwuerfe`/`az_uploads`. Ohne aktiven `GraphMailer` blockiert `test_mail.php` jeden Versand, es gehen also keine
   echten Mails raus.
+- Ablauf des Client-Secrets (`SecretAblauf`, wie in `hbaes-entrasync`): Die Warnung liest nur den Transient
+  (`ablauf( false )`), nie Graph bei jedem Seitenaufruf. Das verwendete Secret wird nur über die ersten drei Zeichen
+  (`hint`) erkannt, nie ausgeben oder speichern. Warnung und Erinnerung nur bei eigenen Zugangsdaten (`zustaendig()`),
+  sonst kämen sie doppelt. `test_secret.php` sichert den Merker `hbaes_entra_graphmail_secret_erinnert`.
+- Der Tab *Entra ID* hat den Schlüssel `verbindung` (alte Bezeichnung, steht in Links und `Einstellungen::TABS`).
 - Drosselung: Wiederholungen nur in `GraphClient::roh_anfrage()`. POST bei 504 nie wiederholen (doppelte Mails).
 - Schnittstelle zu Sync for Microsoft Entra ID: Filter `hbaes_entrasync_bericht_mails`, Action
   `hbaes_entra_graphmail_ausloeser`, Dienst `\Hbaes\EntraSync\Plugin::instanz()->einstellungen`.

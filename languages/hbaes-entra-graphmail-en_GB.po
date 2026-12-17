@@ -6,8 +6,8 @@ msgstr ""
 "Language-Team: English (UK)\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: 2026-12-17T06:34:13+00:00\n"
-"POT-Creation-Date: 2026-12-15T07:09:09+00:00\n"
-"Project-Id-Version: Graph Mail for Microsoft Entra ID 1.0.0\n"
+"POT-Creation-Date: 2026-12-17T11:51:45+00:00\n"
+"Project-Id-Version: Graph Mail for Microsoft Entra ID 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hbaes-entra-graphmail\n"
 "X-Domain: hbaes-entra-graphmail\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -15,9 +15,9 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: hbaes-entra-graphmail.php:3
-#: src/Admin/Einstellungsseite.php:139
-#: src/Admin/Einstellungsseite.php:140
-#: src/Admin/Einstellungsseite.php:187
+#: src/Admin/Einstellungsseite.php:162
+#: src/Admin/Einstellungsseite.php:163
+#: src/Admin/Einstellungsseite.php:210
 msgid "Graph Mail for Microsoft Entra ID"
 msgstr "Graph Mail for Microsoft Entra ID"
 
@@ -36,447 +36,547 @@ msgstr "Harald Bäs-Fischlmair"
 msgid "https://cdata.de"
 msgstr "https://cdata.de"
 
-#: src/Admin/Einstellungsseite.php:92
+#: src/Admin/Einstellungsseite.php:99
 #: src/Admin/Hinweise.php:57
 msgid "Einstellungen"
 msgstr "Settings"
 
-#: src/Admin/Einstellungsseite.php:103
+#: src/Admin/Einstellungsseite.php:110
+#: src/Admin/Einstellungsseite.php:146
 #: src/Admin/NichtZugestellt.php:67
 msgid "Keine Berechtigung."
 msgstr "Permission denied."
 
 #. translators: %s: E-Mail-Adresse
-#: src/Admin/Einstellungsseite.php:116
+#: src/Admin/Einstellungsseite.php:123
 #, php-format
 msgid "SMTP-Testmail an %s gesendet."
 msgstr "SMTP test mail sent to %s."
 
 #. translators: %s: E-Mail-Adresse
-#: src/Admin/Einstellungsseite.php:117
+#: src/Admin/Einstellungsseite.php:124
 #, php-format
 msgid "Testmail an %s gesendet."
 msgstr "Test email sent to %s."
 
 #. translators: %s: Fehlermeldung
-#: src/Admin/Einstellungsseite.php:122
+#: src/Admin/Einstellungsseite.php:129
 #, php-format
 msgid "SMTP-Testmail fehlgeschlagen: %s"
 msgstr "SMTP test mail failed: %s"
 
 #. translators: %s: Fehlermeldung
-#: src/Admin/Einstellungsseite.php:123
+#: src/Admin/Einstellungsseite.php:130
 #, php-format
 msgid "Testmail fehlgeschlagen: %s"
 msgstr "Test email failed: %s"
 
-#: src/Admin/Einstellungsseite.php:174
+#: src/Admin/Einstellungsseite.php:197
+msgid "Entra ID"
+msgstr "Entra ID"
+
+#: src/Admin/Einstellungsseite.php:198
 msgid "E-Mail"
 msgstr "Email"
 
-#: src/Admin/Einstellungsseite.php:175
-#: src/Admin/Einstellungsseite.php:587
-msgid "Verbindung"
-msgstr "Connection"
-
-#: src/Admin/Einstellungsseite.php:176
+#: src/Admin/Einstellungsseite.php:199
 #: src/Admin/Ueber.php:52
 msgid "Mail-Protokoll"
 msgstr "Mail log"
 
-#: src/Admin/Einstellungsseite.php:178
+#: src/Admin/Einstellungsseite.php:201
 msgid "Über"
 msgstr "About"
 
-#: src/Admin/Einstellungsseite.php:270
-msgid "App-Registrierung in Entra ID, über die Mails gesendet werden. Sie braucht Mail.Send, für Anhänge über 3 MB zusätzlich Mail.ReadWrite, beide am besten per RBAC for Applications in Exchange Online nur für das Absenderpostfach."
-msgstr "App registration in Entra ID used to send email. It needs Mail.Send and, for attachments over 3 MB, Mail.ReadWrite. Ideally grant both through RBAC for Applications in Exchange Online, for the sender mailbox only."
+#: src/Admin/Einstellungsseite.php:294
+msgid "App-Registrierung in Entra ID, über die Mails gesendet werden. Sie braucht Mail.Send, für Anhänge über 3 MB zusätzlich Mail.ReadWrite, beide am besten per RBAC for Applications in Exchange Online nur für das Absenderpostfach. Optional Application.Read.All (Anwendungsberechtigung in Entra ID) für den Ablauf des Secrets."
+msgstr "App registration in Entra ID used to send email. It needs Mail.Send and, for attachments over 3 MB, Mail.ReadWrite. Ideally grant both through RBAC for Applications in Exchange Online, for the sender mailbox only. Optional: Application.Read.All (application permission in Entra ID) for the expiry of the secret."
 
-#: src/Admin/Einstellungsseite.php:273
+#: src/Admin/Einstellungsseite.php:297
 msgid "Verwendet werden die Zugangsdaten von Sync for Microsoft Entra ID. Für eine eigene App-Registrierung nur für Mails hier eigene Zugangsdaten eintragen."
 msgstr "The credentials of Sync for Microsoft Entra ID are used. To use a separate app registration just for email, enter its credentials here."
 
-#: src/Admin/Einstellungsseite.php:275
+#: src/Admin/Einstellungsseite.php:299
 msgid "Die Zugangsdaten sind unvollständig."
 msgstr "The credentials are incomplete."
 
-#: src/Admin/Einstellungsseite.php:279
+#: src/Admin/Einstellungsseite.php:303
 msgid "Zugangsdaten (App-Registrierung)"
 msgstr "Credentials (app registration)"
 
-#: src/Admin/Einstellungsseite.php:282
+#: src/Admin/Einstellungsseite.php:306
 msgid "Mandanten-ID (Tenant)"
 msgstr "Tenant ID"
 
-#: src/Admin/Einstellungsseite.php:286
+#: src/Admin/Einstellungsseite.php:310
 msgid "Client-ID (Anwendungs-ID)"
 msgstr "Client ID (application ID)"
 
-#: src/Admin/Einstellungsseite.php:290
+#: src/Admin/Einstellungsseite.php:314
 msgid "Client-Secret"
 msgstr "Client secret"
 
 #. translators: %s: Name der Konstante
-#: src/Admin/Einstellungsseite.php:296
+#: src/Admin/Einstellungsseite.php:320
 #, php-format
 msgid "Wird aus %s in wp-config.php gelesen."
 msgstr "Read from %s in wp-config.php."
 
-#: src/Admin/Einstellungsseite.php:301
-#: src/Admin/Einstellungsseite.php:466
+#: src/Admin/Einstellungsseite.php:325
+#: src/Admin/Einstellungsseite.php:599
 msgid "gespeichert, leer lassen zum Behalten"
 msgstr "saved, leave empty to keep"
 
-#: src/Admin/Einstellungsseite.php:303
+#: src/Admin/Einstellungsseite.php:327
 msgid "Secret löschen"
 msgstr "Delete secret"
 
 #. translators: %s: Name der Konstante
-#: src/Admin/Einstellungsseite.php:308
-#: src/Admin/Einstellungsseite.php:471
+#: src/Admin/Einstellungsseite.php:332
+#: src/Admin/Einstellungsseite.php:604
 #, php-format
 msgid "Wird verschlüsselt gespeichert und nie angezeigt. Alternativ in wp-config.php: %s."
 msgstr "Stored encrypted and never displayed. Alternatively in wp-config.php: %s."
 
 #: src/Admin/Einstellungsseite.php:339
+msgid "Secret läuft ab"
+msgstr "Secret expires"
+
+#: src/Admin/Einstellungsseite.php:343
+msgid "Ablaufdatum von Hand (aus Entra ID unter „Zertifikate & Geheimnisse“). Wird nur verwendet, wenn das Datum nicht aus Entra ID kommt, z. B. ohne Application.Read.All."
+msgstr "Expiry date entered manually (from Entra ID under “Certificates & secrets”). Only used if the date does not come from Entra ID, e.g. without Application.Read.All."
+
+#: src/Admin/Einstellungsseite.php:347
+msgid "Erinnerung per E-Mail"
+msgstr "Email reminder"
+
+#: src/Admin/Einstellungsseite.php:350
+msgid "Vor dem Ablauf des Secrets täglich erinnern"
+msgstr "Send a daily reminder before the secret expires"
+
+#: src/Admin/Einstellungsseite.php:353
+msgid "Die Zugangsdaten kommen von Sync for Microsoft Entra ID, deshalb warnt und erinnert jenes Plugin. Diese Einstellung gilt erst mit eigenen Zugangsdaten."
+msgstr "The credentials come from Sync for Microsoft Entra ID, so that plugin sends the warnings and reminders. This setting only applies once you enter separate credentials here."
+
+#. translators: 1: Tage (Erinnerung), 2: Tage (Administratoren)
+#: src/Admin/Einstellungsseite.php:359
+#, php-format
+msgid "Ab %1$d Tagen vor Ablauf kommt täglich eine Mail an diese Adressen (leer = Administrator-Adresse der Site, mehrere mit Komma trennen), ab %2$d Tagen zusätzlich an alle Administratoren, auch nach dem Ablauf, bis ein neues Secret eingetragen ist. Nach dem Ablauf kommt sie nur noch per SMTP an, wenn der Ausweichweg eingerichtet ist."
+msgstr "From %1$d days before expiry, a daily email goes to these addresses (empty = the site's administration email address, separate multiple addresses with commas), from %2$d days also to all administrators, and after expiry as well, until a new secret is entered. After expiry it can only be delivered via SMTP, if the fallback is set up."
+
+#: src/Admin/Einstellungsseite.php:382
+msgid "Erst nach vollständigen Zugangsdaten."
+msgstr "Available once the credentials are complete."
+
+#. translators: %s: Datum
+#: src/Admin/Einstellungsseite.php:394
+#, php-format
+msgid "Abgelaufen am %s"
+msgstr "Expired on %s"
+
+#. translators: 1: Datum, 2: Anzahl Tage
+#: src/Admin/Einstellungsseite.php:398
+#, php-format
+msgid "%1$s (in %2$d Tag)"
+msgid_plural "%1$s (in %2$d Tagen)"
+msgstr[0] "%1$s (in %2$d day)"
+msgstr[1] "%1$s (in %2$d days)"
+
+#: src/Admin/Einstellungsseite.php:402
+#, php-format
+msgid "aus Entra ID, Secret „%s“"
+msgstr "from Entra ID, secret “%s”"
+
+#: src/Admin/Einstellungsseite.php:403
+msgid "von Hand eingetragen"
+msgstr "entered manually"
+
+#: src/Admin/Einstellungsseite.php:411
+msgid "Unbekannt."
+msgstr "Unknown."
+
+#: src/Admin/Einstellungsseite.php:417
+msgid "Das verwendete Secret wurde in der App-Registrierung nicht gefunden (anderes Secret oder schon gelöscht)."
+msgstr "The secret in use was not found in the app registration (a different secret, or already deleted)."
+
+#. translators: %d: Anzahl
+#: src/Admin/Einstellungsseite.php:424
+#, php-format
+msgid "%d weiteres Secret der App"
+msgid_plural "%d weitere Secrets der App"
+msgstr[0] "%d more secret of the app"
+msgstr[1] "%d more secrets of the app"
+
+#: src/Admin/Einstellungsseite.php:433
+#, php-format
+msgid "abgelaufen am %s"
+msgstr "expired on %s"
+
+#: src/Admin/Einstellungsseite.php:435
+#, php-format
+msgid "läuft ab am %s"
+msgstr "expires on %s"
+
+#. translators: %s: Datum und Uhrzeit
+#: src/Admin/Einstellungsseite.php:447
+#, php-format
+msgid "Geprüft: %s."
+msgstr "Checked: %s."
+
+#: src/Admin/Einstellungsseite.php:450
+msgid "Jetzt prüfen"
+msgstr "Check now"
+
+#: src/Admin/Einstellungsseite.php:472
 msgid "Alle E-Mails von WordPress (wp_mail) werden über Microsoft Graph aus einem Exchange-Online-Postfach gesendet statt über den Server. Benötigt die Anwendungsberechtigung Mail.Send mit Administratorzustimmung."
 msgstr "All WordPress emails (wp_mail) are sent via Microsoft Graph from an Exchange Online mailbox instead of the server. Requires the application permission Mail.Send with admin consent."
 
-#: src/Admin/Einstellungsseite.php:342
+#: src/Admin/Einstellungsseite.php:475
 msgid "Mail.Send erlaubt der App, als jedes Postfach des Mandanten zu senden. Beschränke das in Exchange Online auf das Absenderpostfach (RBAC for Applications bzw. Application Access Policy)."
 msgstr "Mail.Send allows the app to send as any mailbox in the tenant. Restrict it to the sender mailbox in Exchange Online (RBAC for Applications or Application Access Policy)."
 
-#: src/Admin/Einstellungsseite.php:345
+#: src/Admin/Einstellungsseite.php:478
 msgid "Anhänge über 3 MB (bis 150 MB) gehen als Entwurf mit Upload-Session raus. Dafür braucht die App zusätzlich Mail.ReadWrite, wie Mail.Send per RBAC for Applications nur für dieses Postfach und nicht in Entra ID. Diese Mails liegen immer in „Gesendete Elemente“."
 msgstr "Attachments over 3 MB (up to 150 MB) are sent as a draft with an upload session. This additionally requires Mail.ReadWrite, like Mail.Send assigned via RBAC for Applications for this mailbox only and not in Entra ID. These mails are always kept in “Sent Items”."
 
-#: src/Admin/Einstellungsseite.php:349
+#: src/Admin/Einstellungsseite.php:482
 msgid "Versand über Microsoft Graph"
 msgstr "Sending via Microsoft Graph"
 
-#: src/Admin/Einstellungsseite.php:352
+#: src/Admin/Einstellungsseite.php:485
 #: src/Admin/Ueber.php:50
 msgid "Versand über Graph"
 msgstr "Send via Graph"
 
-#: src/Admin/Einstellungsseite.php:355
+#: src/Admin/Einstellungsseite.php:488
 msgid "E-Mails über Microsoft Graph senden"
 msgstr "Send emails via Microsoft Graph"
 
-#: src/Admin/Einstellungsseite.php:356
+#: src/Admin/Einstellungsseite.php:489
 msgid "Scheitert der Versand, gibt es keinen Rückfall auf den Server. Jede Mail steht im Mail-Protokoll."
 msgstr "If sending fails, there is no fallback to the server. Every mail is recorded in the mail log."
 
-#: src/Admin/Einstellungsseite.php:360
+#: src/Admin/Einstellungsseite.php:493
 msgid "Absenderpostfach"
 msgstr "Sender mailbox"
 
-#: src/Admin/Einstellungsseite.php:363
+#: src/Admin/Einstellungsseite.php:496
 msgid "Postfach oder freigegebenes Postfach in Exchange Online. Absender ist immer diese Adresse, eine abweichende Absenderadresse (z. B. aus einem Kontaktformular) wird zur Antwortadresse."
 msgstr "Mailbox or shared mailbox in Exchange Online. The sender is always this address, a different sender address (e.g. from a contact form) becomes the reply-to address."
 
-#: src/Admin/Einstellungsseite.php:367
+#: src/Admin/Einstellungsseite.php:500
 msgid "Gesendete Elemente"
 msgstr "Sent Items"
 
-#: src/Admin/Einstellungsseite.php:370
+#: src/Admin/Einstellungsseite.php:503
 msgid "Gesendete E-Mails im Ordner „Gesendete Elemente“ des Postfachs ablegen"
 msgstr "Save sent emails in the mailbox’s “Sent Items” folder"
 
-#: src/Admin/Einstellungsseite.php:374
-#: src/Einstellungen.php:220
+#: src/Admin/Einstellungsseite.php:507
+#: src/Einstellungen.php:227
 msgid "Immer CC"
 msgstr "Always CC"
 
-#: src/Admin/Einstellungsseite.php:380
-#: src/Einstellungen.php:221
+#: src/Admin/Einstellungsseite.php:513
+#: src/Einstellungen.php:228
 msgid "Immer BCC"
 msgstr "Always BCC"
 
 #. translators: %d: Höchstzahl Adressen
-#: src/Admin/Einstellungsseite.php:387
+#: src/Admin/Einstellungsseite.php:520
 #, php-format
 msgid "Diese Adressen bekommen jede Mail über Graph zusätzlich als Kopie bzw. Blindkopie, auch die Testmail. Mehrere Adressen mit Komma trennen, höchstens %d je Feld. Ist eine Adresse schon Empfänger der Mail, wird sie nicht doppelt eingetragen."
 msgstr "These addresses receive every email sent via Graph as an additional carbon copy or blind carbon copy, including the test email. Separate multiple addresses with commas, at most %d per field. An address that is already a recipient of the email is not added twice."
 
-#: src/Admin/Einstellungsseite.php:398
+#: src/Admin/Einstellungsseite.php:531
 msgid "Wiederholung und Ausweichweg"
 msgstr "Retry and fallback"
 
-#: src/Admin/Einstellungsseite.php:401
+#: src/Admin/Einstellungsseite.php:534
 msgid "Automatisch wiederholen"
 msgstr "Retry automatically"
 
-#: src/Admin/Einstellungsseite.php:405
+#: src/Admin/Einstellungsseite.php:538
 msgid "Bei vorübergehenden Fehlern von Graph (Drosselung, Serverfehler, Verbindung) erneut senden"
 msgstr "Resend on temporary Graph errors (throttling, server errors, connection)"
 
-#: src/Admin/Einstellungsseite.php:408
+#: src/Admin/Einstellungsseite.php:541
 msgid "Bis zu"
 msgstr "Up to"
 
-#: src/Admin/Einstellungsseite.php:410
+#: src/Admin/Einstellungsseite.php:543
 msgid "Versuche im Abstand von"
 msgstr "attempts every"
 
-#: src/Admin/Einstellungsseite.php:412
+#: src/Admin/Einstellungsseite.php:545
 msgid "Minuten"
 msgstr "minutes"
 
-#: src/Admin/Einstellungsseite.php:414
+#: src/Admin/Einstellungsseite.php:547
 msgid "Dauerhafte Fehler (z. B. fehlende Berechtigung, ungültige Adresse) werden nicht wiederholt. wp_mail() meldet die Mail trotzdem als gescheitert, sie steht bis zur Zustellung im Tab „Nicht zugestellt“."
 msgstr "Permanent errors (e.g. missing permission, invalid address) are not retried. wp_mail() still reports the mail as failed; it stays on the “Undelivered” tab until it is delivered."
 
-#: src/Admin/Einstellungsseite.php:418
+#: src/Admin/Einstellungsseite.php:551
 msgid "SMTP als Ausweichweg"
 msgstr "SMTP as fallback"
 
-#: src/Admin/Einstellungsseite.php:422
+#: src/Admin/Einstellungsseite.php:555
 msgid "Mails per SMTP senden, wenn Graph sie auch nach allen Wiederholungen nicht zustellen kann"
 msgstr "Send mails via SMTP if Graph cannot deliver them even after all retries"
 
-#: src/Admin/Einstellungsseite.php:424
+#: src/Admin/Einstellungsseite.php:557
 msgid "Bei dauerhaften Fehlern (z. B. abgelaufenes Client-Secret) sofort, sonst nach dem letzten Versuch."
 msgstr "Immediately on permanent errors (e.g. expired client secret), otherwise after the last attempt."
 
-#: src/Admin/Einstellungsseite.php:427
+#: src/Admin/Einstellungsseite.php:560
 msgid "SMTP auch bei vorübergehenden Fehlern sofort verwenden"
 msgstr "Also use SMTP immediately on temporary errors"
 
-#: src/Admin/Einstellungsseite.php:429
+#: src/Admin/Einstellungsseite.php:562
 msgid "Die Mail kommt dann ohne Wartezeit an und wp_mail() meldet Erfolg (z. B. beim Passwort-Reset). Scheitert auch SMTP, folgen die automatischen Wiederholungen über Graph."
 msgstr "The mail then arrives without delay and wp_mail() reports success (e.g. for password resets). If SMTP fails as well, the automatic retries via Graph follow."
 
-#: src/Admin/Einstellungsseite.php:433
+#: src/Admin/Einstellungsseite.php:566
 msgid "SMTP-Server"
 msgstr "SMTP server"
 
-#: src/Admin/Einstellungsseite.php:436
+#: src/Admin/Einstellungsseite.php:569
 msgid "Port"
 msgstr "Port"
 
-#: src/Admin/Einstellungsseite.php:438
+#: src/Admin/Einstellungsseite.php:571
 msgid "Verschlüsselung"
 msgstr "Encryption"
 
-#: src/Admin/Einstellungsseite.php:442
+#: src/Admin/Einstellungsseite.php:575
 msgid "STARTTLS (587)"
 msgstr "STARTTLS (587)"
 
-#: src/Admin/Einstellungsseite.php:443
+#: src/Admin/Einstellungsseite.php:576
 msgid "SSL/TLS (465)"
 msgstr "SSL/TLS (465)"
 
-#: src/Admin/Einstellungsseite.php:444
-#: src/Admin/Einstellungsseite.php:609
+#: src/Admin/Einstellungsseite.php:577
+#: src/Admin/Einstellungsseite.php:753
 msgid "Keine"
 msgstr "None"
 
-#: src/Admin/Einstellungsseite.php:452
+#: src/Admin/Einstellungsseite.php:585
 msgid "Alle Zertifikate akzeptieren"
 msgstr "Accept all certificates"
 
-#: src/Admin/Einstellungsseite.php:454
+#: src/Admin/Einstellungsseite.php:587
 msgid "Nur wenn das Zertifikat des Servers selbstsigniert ist oder nicht zum eingetragenen Namen passt. Die Verbindung bleibt verschlüsselt, der Server wird aber nicht mehr geprüft. Besser: den Namen aus dem Zertifikat als Server eintragen."
 msgstr "Only if the server's certificate is self-signed or does not match the entered name. The connection stays encrypted, but the server is no longer verified. Better: enter the name from the certificate as server."
 
-#: src/Admin/Einstellungsseite.php:458
+#: src/Admin/Einstellungsseite.php:591
 msgid "SMTP-Anmeldung"
 msgstr "SMTP authentication"
 
-#: src/Admin/Einstellungsseite.php:460
+#: src/Admin/Einstellungsseite.php:593
 msgid "Benutzername (leer = ohne Anmeldung)"
 msgstr "Username (empty = no authentication)"
 
 #. translators: %s: Name der Konstante
-#: src/Admin/Einstellungsseite.php:462
+#: src/Admin/Einstellungsseite.php:595
 #, php-format
 msgid "Das Passwort kommt aus %s in wp-config.php."
 msgstr "The password is read from %s in wp-config.php."
 
-#: src/Admin/Einstellungsseite.php:465
+#: src/Admin/Einstellungsseite.php:598
 msgid "SMTP-Passwort"
 msgstr "SMTP password"
 
-#: src/Admin/Einstellungsseite.php:466
+#: src/Admin/Einstellungsseite.php:599
 msgid "Passwort"
 msgstr "Password"
 
-#: src/Admin/Einstellungsseite.php:468
+#: src/Admin/Einstellungsseite.php:601
 msgid "Passwort löschen"
 msgstr "Delete password"
 
-#: src/Admin/Einstellungsseite.php:476
+#: src/Admin/Einstellungsseite.php:609
 msgid "SMTP-Absender"
 msgstr "SMTP sender"
 
-#: src/Admin/Einstellungsseite.php:479
+#: src/Admin/Einstellungsseite.php:612
 msgid "Leer = Absenderpostfach von Graph. Der SMTP-Server muss diese Adresse als Absender erlauben."
 msgstr "Empty = Graph sender mailbox. The SMTP server must allow this address as sender."
 
-#: src/Admin/Einstellungsseite.php:489
+#: src/Admin/Einstellungsseite.php:622
 msgid "Testmail"
 msgstr "Test email"
 
-#: src/Admin/Einstellungsseite.php:493
-#: src/Admin/Einstellungsseite.php:504
-#: src/Admin/Einstellungsseite.php:543
+#: src/Admin/Einstellungsseite.php:626
+#: src/Admin/Einstellungsseite.php:637
+#: src/Admin/Einstellungsseite.php:676
 #: src/Admin/NichtZugestellt.php:203
 msgid "Empfänger"
 msgstr "Recipient"
 
-#: src/Admin/Einstellungsseite.php:495
+#: src/Admin/Einstellungsseite.php:628
 msgid "Testmail senden"
 msgstr "Send test email"
 
-#: src/Admin/Einstellungsseite.php:497
+#: src/Admin/Einstellungsseite.php:630
 msgid "Erst den Versand einschalten, ein Absenderpostfach eintragen und speichern."
 msgstr "First enable sending, enter a sender mailbox and save."
 
-#: src/Admin/Einstellungsseite.php:506
+#: src/Admin/Einstellungsseite.php:639
 msgid "SMTP-Testmail senden"
 msgstr "Send SMTP test mail"
 
-#: src/Admin/Einstellungsseite.php:510
+#: src/Admin/Einstellungsseite.php:643
 msgid "Sendet direkt über den SMTP-Ausweichweg, ohne Graph. Zum Prüfen von Server, Anmeldung und Absender."
 msgstr "Sends directly via the SMTP fallback, without Graph. To check server, authentication and sender."
 
-#: src/Admin/Einstellungsseite.php:511
+#: src/Admin/Einstellungsseite.php:644
 msgid "Erst SMTP als Ausweichweg einschalten, Server und Absender eintragen und speichern."
 msgstr "First enable SMTP as fallback, enter server and sender and save."
 
 #. translators: %d: Anzahl Monate
-#: src/Admin/Einstellungsseite.php:528
+#: src/Admin/Einstellungsseite.php:661
 #, php-format
 msgid "Jede über Microsoft Graph gesendete oder gescheiterte Mail, ohne Inhalt (nur nicht zugestellte Mails bleiben 30 Tage verschlüsselt gespeichert, Tab „Nicht zugestellt“). Einträge werden nach %d Monaten automatisch gelöscht."
 msgstr "Every mail sent or failed via Microsoft Graph, without content (only undelivered mails are kept encrypted for 30 days, tab “Undelivered”). Entries are deleted automatically after %d months."
 
-#: src/Admin/Einstellungsseite.php:534
+#: src/Admin/Einstellungsseite.php:667
 msgid "Noch keine Einträge."
 msgstr "No entries yet."
 
-#: src/Admin/Einstellungsseite.php:541
+#: src/Admin/Einstellungsseite.php:674
 #: src/Admin/NichtZugestellt.php:202
 msgid "Zeitpunkt"
 msgstr "Time"
 
-#: src/Admin/Einstellungsseite.php:542
-#: src/Admin/Einstellungsseite.php:636
+#: src/Admin/Einstellungsseite.php:675
+#: src/Admin/Einstellungsseite.php:780
 msgid "Status"
 msgstr "Status"
 
-#: src/Admin/Einstellungsseite.php:544
+#: src/Admin/Einstellungsseite.php:677
 #: src/Admin/NichtZugestellt.php:204
 msgid "Betreff"
 msgstr "Subject"
 
-#: src/Admin/Einstellungsseite.php:545
+#: src/Admin/Einstellungsseite.php:678
 #: src/Admin/NichtZugestellt.php:205
 msgid "Anhänge"
 msgstr "Attachments"
 
-#: src/Admin/Einstellungsseite.php:546
+#: src/Admin/Einstellungsseite.php:679
 msgid "Verfahren"
 msgstr "Method"
 
-#: src/Admin/Einstellungsseite.php:547
+#: src/Admin/Einstellungsseite.php:680
 msgid "Dauer"
 msgstr "Duration"
 
-#: src/Admin/Einstellungsseite.php:548
+#: src/Admin/Einstellungsseite.php:681
 msgid "Meldung"
 msgstr "Message"
 
-#: src/Admin/Einstellungsseite.php:555
+#: src/Admin/Einstellungsseite.php:688
 msgid "(Testmail)"
 msgstr "(test mail)"
 
-#: src/Admin/Einstellungsseite.php:555
+#: src/Admin/Einstellungsseite.php:688
 msgid "(erneut gesendet)"
 msgstr "(resent)"
 
-#: src/Admin/Einstellungsseite.php:557
+#: src/Admin/Einstellungsseite.php:690
 msgid "Ansehen / erneut senden"
 msgstr "View / resend"
 
-#: src/Admin/Einstellungsseite.php:588
-msgid "Eingerichtet"
-msgstr "Configured"
-
-#: src/Admin/Einstellungsseite.php:588
-msgid "Zugangsdaten fehlen"
-msgstr "Credentials missing"
-
-#: src/Admin/Einstellungsseite.php:589
+#: src/Admin/Einstellungsseite.php:721
 msgid "von Sync for Microsoft Entra ID"
 msgstr "from Sync for Microsoft Entra ID"
 
-#: src/Admin/Einstellungsseite.php:594
+#: src/Admin/Einstellungsseite.php:725
+msgid "Client-Secret abgelaufen"
+msgstr "Client secret expired"
+
+#: src/Admin/Einstellungsseite.php:727
+#, php-format
+msgid "Client-Secret noch %d Tag"
+msgid_plural "Client-Secret noch %d Tage"
+msgstr[0] "Client secret valid for %d more day"
+msgstr[1] "Client secret valid for %d more days"
+
+#: src/Admin/Einstellungsseite.php:731
+msgid "Verbindung"
+msgstr "Connection"
+
+#: src/Admin/Einstellungsseite.php:732
+msgid "Eingerichtet"
+msgstr "Configured"
+
+#: src/Admin/Einstellungsseite.php:732
+msgid "Zugangsdaten fehlen"
+msgstr "Credentials missing"
+
+#: src/Admin/Einstellungsseite.php:738
 msgid "Versand"
 msgstr "Sending"
 
-#: src/Admin/Einstellungsseite.php:595
+#: src/Admin/Einstellungsseite.php:739
 msgid "Über Microsoft Graph"
 msgstr "Via Microsoft Graph"
 
-#: src/Admin/Einstellungsseite.php:595
+#: src/Admin/Einstellungsseite.php:739
 msgid "Server (WordPress)"
 msgstr "Server (WordPress)"
 
-#: src/Admin/Einstellungsseite.php:601
+#: src/Admin/Einstellungsseite.php:745
 msgid "SMTP-Ausweichweg"
 msgstr "SMTP fallback"
 
-#: src/Admin/NichtZugestellt.php:395
-msgid "An"
-msgstr "To"
-
-#: src/Admin/Einstellungsseite.php:602
+#: src/Admin/Einstellungsseite.php:746
 msgid "Eingeschaltet"
 msgstr "On"
 
-#: src/Admin/Einstellungsseite.php:602
+#: src/Admin/Einstellungsseite.php:746
 msgid "Aus"
 msgstr "Off"
 
-#: src/Admin/Einstellungsseite.php:603
+#: src/Admin/Einstellungsseite.php:747
 msgid "Wiederholung an"
 msgstr "Retry on"
 
-#: src/Admin/Einstellungsseite.php:603
+#: src/Admin/Einstellungsseite.php:747
 msgid "Wiederholung aus"
 msgstr "Retries off"
 
 #. translators: %d: Anzahl Mails
-#: src/Admin/Einstellungsseite.php:612
+#: src/Admin/Einstellungsseite.php:756
 #, php-format
 msgid "%d Mail"
 msgid_plural "%d Mails"
 msgstr[0] "%d mail"
 msgstr[1] "%d mails"
 
-#: src/Admin/Einstellungsseite.php:615
+#: src/Admin/Einstellungsseite.php:759
 #: src/Admin/NichtZugestellt.php:158
 msgid "Nicht zugestellt"
 msgstr "Undelivered"
 
-#: src/Admin/Einstellungsseite.php:617
+#: src/Admin/Einstellungsseite.php:761
 msgid "Ansehen und erneut senden"
 msgstr "View and resend"
 
-#: src/Admin/Einstellungsseite.php:631
+#: src/Admin/Einstellungsseite.php:775
 msgid "In Ordnung"
 msgstr "OK"
 
-#: src/Admin/Einstellungsseite.php:632
+#: src/Admin/Einstellungsseite.php:776
 msgid "Achtung"
 msgstr "Attention"
 
-#: src/Admin/Einstellungsseite.php:633
+#: src/Admin/Einstellungsseite.php:777
 msgid "Problem"
 msgstr "Problem"
 
-#: src/Admin/Einstellungsseite.php:634
+#: src/Admin/Einstellungsseite.php:778
 msgid "Hinweis"
 msgstr "Note"
 
@@ -600,6 +700,10 @@ msgstr "(no subject)"
 msgid "Nicht zugestellt: %s"
 msgstr "Not delivered: %s"
 
+#: src/Admin/NichtZugestellt.php:395
+msgid "An"
+msgstr "To"
+
 #: src/Admin/NichtZugestellt.php:396
 msgid "Cc"
 msgstr "Cc"
@@ -657,61 +761,73 @@ msgid "Vorübergehende Fehler werden automatisch wiederholt, danach oder sofort 
 msgstr "Temporary errors are retried automatically; SMTP serves as the fallback afterwards or immediately."
 
 #: src/Admin/Ueber.php:55
+msgid "Ablauf des Client-Secrets"
+msgstr "Expiry of the client secret"
+
+#: src/Admin/Ueber.php:55
+msgid "Anzeige auf dem Tab Entra ID, Warnung im Backend und tägliche Erinnerung per E-Mail, bevor das Secret abläuft."
+msgstr "Shown on the Entra ID tab, with an admin warning and a daily reminder email before the secret expires."
+
+#: src/Admin/Ueber.php:56
 msgid "Zusammen mit Sync for Microsoft Entra ID"
 msgstr "Together with Sync for Microsoft Entra ID"
 
-#: src/Admin/Ueber.php:55
+#: src/Admin/Ueber.php:56
 msgid "Optional: Ist das Schwester-Plugin aktiv, werden ohne eigene Angaben dessen Zugangsdaten verwendet, und seine Zusammenfassung per E-Mail enthält auch die Mails."
 msgstr "Optional: if the sister plugin is active, its credentials are used unless you enter your own, and its summary email also covers email delivery."
 
-#: src/Admin/Ueber.php:68
+#: src/Admin/Ueber.php:69
 msgid "Über Graph Mail for Microsoft Entra ID"
 msgstr "About Graph Mail for Microsoft Entra ID"
 
-#: src/Admin/Ueber.php:70
+#: src/Admin/Ueber.php:71
 msgid "Graph Mail for Microsoft Entra ID verschickt alle Mails von WordPress über Microsoft Graph statt über den Server. Es läuft eigenständig oder zusammen mit Sync for Microsoft Entra ID."
 msgstr "Graph Mail for Microsoft Entra ID sends all WordPress email through Microsoft Graph instead of the server. It works on its own or together with Sync for Microsoft Entra ID."
 
-#: src/Admin/Ueber.php:75
+#: src/Admin/Ueber.php:76
 msgid "Version"
 msgstr "Version"
 
-#: src/Admin/Ueber.php:79
+#: src/Admin/Ueber.php:80
 msgid "Autor"
 msgstr "Author"
 
-#: src/Admin/Ueber.php:88
+#: src/Admin/Ueber.php:89
 msgid "Quellcode"
 msgstr "Source code"
 
-#: src/Admin/Ueber.php:92
+#: src/Admin/Ueber.php:93
 msgid "Voraussetzungen"
 msgstr "Requirements"
 
 #. translators: 1: WordPress-Version, 2: PHP-Version
-#: src/Admin/Ueber.php:96
+#: src/Admin/Ueber.php:97
 #, php-format
 msgid "WordPress ab %1$s, PHP ab %2$s"
 msgstr "WordPress %1$s or later, PHP %2$s or later"
 
-#: src/Admin/Ueber.php:101
+#: src/Admin/Ueber.php:102
 msgid "Lizenz"
 msgstr "Licence"
 
-#: src/Admin/Ueber.php:106
+#: src/Admin/Ueber.php:107
 msgid "Funktionen"
 msgstr "Features"
 
-#: src/Einstellungen.php:216
+#: src/Einstellungen.php:219
 msgid "Das Client-Secret konnte nicht verschlüsselt werden (OpenSSL fehlt) und wurde nicht gespeichert."
 msgstr "The client secret could not be encrypted (OpenSSL is missing) and was not saved."
 
-#: src/Einstellungen.php:230
+#: src/Einstellungen.php:223
+msgid "Erinnerung an"
+msgstr "Reminder to"
+
+#: src/Einstellungen.php:237
 msgid "Das SMTP-Passwort konnte nicht verschlüsselt werden (OpenSSL fehlt) und wurde nicht gespeichert."
 msgstr "The SMTP password could not be encrypted (OpenSSL missing) and was not saved."
 
-#. translators: 1: Feld (Immer CC/BCC), 2: verworfene Einträge
-#: src/Einstellungen.php:302
+#. translators: 1: Feld (z. B. Immer CC), 2: verworfene Einträge
+#: src/Einstellungen.php:309
 #, php-format
 msgid "%1$s: ungültige Adressen verworfen: %2$s"
 msgstr "%1$s: invalid addresses discarded: %2$s"
@@ -764,6 +880,74 @@ msgstr "This test mail from %1$s was sent via the SMTP fallback (%2$s) as %3$s."
 #: src/Mailversand.php:837
 msgid "SMTP-Testmail (ohne Graph)."
 msgstr "SMTP test mail (without Graph)."
+
+#: src/SecretAblauf.php:275
+#, php-format
+msgid "[%s] Graph Mail for Microsoft Entra ID: Das Client-Secret ist abgelaufen"
+msgstr "[%s] Graph Mail for Microsoft Entra ID: The client secret has expired"
+
+#: src/SecretAblauf.php:277
+#, php-format
+msgid "[%1$s] Graph Mail for Microsoft Entra ID: Das Client-Secret läuft in %2$d Tag ab"
+msgid_plural "[%1$s] Graph Mail for Microsoft Entra ID: Das Client-Secret läuft in %2$d Tagen ab"
+msgstr[0] "[%1$s] Graph Mail for Microsoft Entra ID: The client secret expires in %2$d day"
+msgstr[1] "[%1$s] Graph Mail for Microsoft Entra ID: The client secret expires in %2$d days"
+
+#: src/SecretAblauf.php:281
+#, php-format
+msgid "Das Client-Secret der App-Registrierung, mit der Graph Mail for Microsoft Entra ID auf „%1$s“ (%2$s) Mails verschickt, ist am %3$s abgelaufen. Über Microsoft Graph gehen keine Mails mehr, nur noch per SMTP, wenn der Ausweichweg eingerichtet ist."
+msgstr "The client secret of the app registration that Graph Mail for Microsoft Entra ID on “%1$s” (%2$s) uses to send email expired on %3$s. No more email is sent via Microsoft Graph, only via SMTP, if the fallback is set up."
+
+#: src/SecretAblauf.php:283
+#, php-format
+msgid "Das Client-Secret der App-Registrierung, mit der Graph Mail for Microsoft Entra ID auf „%1$s“ (%2$s) Mails verschickt, läuft am %3$s ab. Danach gehen über Microsoft Graph keine Mails mehr, nur noch per SMTP, wenn der Ausweichweg eingerichtet ist."
+msgstr "The client secret of the app registration that Graph Mail for Microsoft Entra ID on “%1$s” (%2$s) uses to send email expires on %3$s. After that, no more email will be sent via Microsoft Graph, only via SMTP, if the fallback is set up."
+
+#. translators: %s: Beschreibung des Secrets in Entra ID
+#: src/SecretAblauf.php:287
+#, php-format
+msgid "Secret in Entra ID: „%s“"
+msgstr "Secret in Entra ID: \"%s\""
+
+#: src/SecretAblauf.php:289
+msgid "So wird es erneuert:"
+msgstr "How to renew it:"
+
+#: src/SecretAblauf.php:290
+msgid "1. In Microsoft Entra ID unter „App-Registrierungen“ die App öffnen, dann „Zertifikate & Geheimnisse“ → „Neuer geheimer Clientschlüssel“."
+msgstr "1. In Microsoft Entra ID, open the app under \"App registrations\", then \"Certificates & secrets\" → \"New client secret\"."
+
+#: src/SecretAblauf.php:291
+msgid "2. Den neuen Wert in wp-config.php (HBAES_ENTRA_GRAPHMAIL_CLIENT_SECRET) bzw. auf dem Tab „Entra ID“ eintragen."
+msgstr "2. Enter the new value in wp-config.php (HBAES_ENTRA_GRAPHMAIL_CLIENT_SECRET) or on the “Entra ID” tab."
+
+#: src/SecretAblauf.php:292
+msgid "3. Das alte Secret in Entra ID löschen."
+msgstr "3. Delete the old secret in Entra ID."
+
+#: src/SecretAblauf.php:293
+msgid "Einstellungen:"
+msgstr "Settings:"
+
+#: src/SecretAblauf.php:294
+msgid "Diese Erinnerung kommt täglich, bis ein neues Secret eingetragen ist. Abschalten lässt sie sich auf dem Tab „Entra ID“."
+msgstr "This reminder is sent daily until a new secret has been entered. It can be turned off on the “Entra ID” tab."
+
+#: src/SecretAblauf.php:320
+#, php-format
+msgid "Graph Mail for Microsoft Entra ID: Das Client-Secret ist am %s abgelaufen. Über Microsoft Graph gehen keine Mails mehr."
+msgstr "Graph Mail for Microsoft Entra ID: The client secret expired on %s. No more email is sent via Microsoft Graph."
+
+#: src/SecretAblauf.php:322
+#, php-format
+msgid "Graph Mail for Microsoft Entra ID: Das Client-Secret läuft am %1$s ab (in %2$d Tag)."
+msgid_plural "Graph Mail for Microsoft Entra ID: Das Client-Secret läuft am %1$s ab (in %2$d Tagen)."
+msgstr[0] "Graph Mail for Microsoft Entra ID: The client secret expires on %1$s (in %2$d day)."
+msgstr[1] "Graph Mail for Microsoft Entra ID: The client secret expires on %1$s (in %2$d days)."
+
+#: src/SecretAblauf.php:328
+msgid "Neues Secret in Entra ID anlegen und hier eintragen"
+msgstr "Create a new secret in Entra ID and enter it here"
 
 #: src/SmtpVersand.php:107
 msgid "Prüfe Server und Port. Passt das Zertifikat des Servers nicht zum eingetragenen Namen, den Namen aus dem Zertifikat eintragen oder „Alle Zertifikate akzeptieren“ einschalten."

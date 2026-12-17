@@ -1,10 +1,11 @@
 <?php
 /**
- * Minimaler Client für Microsoft Graph (Client-Credentials-Flow), nur für den Mailversand: sendMail bzw. Entwurf mit
- * Upload-Session im Absenderpostfach.
+ * Minimaler Client für Microsoft Graph (Client-Credentials-Flow): Mailversand (sendMail bzw. Entwurf mit Upload-Session
+ * im Absenderpostfach) und Ablauf des Client-Secrets.
  *
  * Benötigte Anwendungsberechtigungen: Mail.Send, für Anhänge über 3 MB zusätzlich Mail.ReadWrite. Beide am besten per
- * RBAC for Applications in Exchange Online nur für das Absenderpostfach erteilen.
+ * RBAC for Applications in Exchange Online nur für das Absenderpostfach erteilen. Optional Application.Read.All (in
+ * Entra ID) für das Ablaufdatum des Client-Secrets.
  *
  * @package HbaesEntraGraphmail
  */
@@ -65,6 +66,36 @@ final class GraphClient {
 		$this->gewartet = 0;
 	}
 
+	/**
+	 * Client-Secrets der eigenen App-Registrierung (nur Metadaten, nie die Secrets selbst). Braucht die
+	 * Anwendungsberechtigung Application.Read.All.
+	 *
+	 * @return array<int, array{name: string, hinweis: string, start: int, ende: int}> Nach Ablauf sortiert.
+	 * @throws GraphFehler Bei Fehlern (403 ohne Application.Read.All).
+	 */
+	public function secrets_abrufen(): array {
+		$client  = (string) $this->einstellungen->client_id();
+		$daten   = json_decode(
+			$this->roh_anfrage( self::GRAPH . "/applications(appId='" . rawurlencode( $client ) . "')?\$select=passwordCredentials", 'GET', null, 'Application.Read.All' ),
+			true
+		);
+		$secrets = array();
+		foreach ( (array) ( is_array( $daten ) ? ( $daten['passwordCredentials'] ?? array() ) : array() ) as $eintrag ) {
+			$ende = strtotime( (string) ( $eintrag['endDateTime'] ?? '' ) );
+			if ( ! is_array( $eintrag ) || false === $ende ) {
+				continue;
+			}
+			$start     = strtotime( (string) ( $eintrag['startDateTime'] ?? '' ) );
+			$secrets[] = array(
+				'name'    => (string) ( $eintrag['displayName'] ?? '' ),
+				'hinweis' => (string) ( $eintrag['hint'] ?? '' ),
+				'start'   => false !== $start ? $start : 0,
+				'ende'    => $ende,
+			);
+		}
+		usort( $secrets, static fn( array $a, array $b ): int => $a['ende'] <=> $b['ende'] );
+		return $secrets;
+	}
 	/**
 	 * Transient-Schlüssel des Tokens (je Mandant und App).
 	 *

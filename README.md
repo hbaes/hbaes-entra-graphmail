@@ -6,11 +6,11 @@ Server, mit Mail-Protokoll, automatischer Wiederholung und SMTP als Ausweichweg.
 
 | | |
 |---|---|
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Schema-Version | 1 |
 | WordPress | ab 6.8 |
 | PHP | ab 8.2 mit OpenSSL |
-| Entra ID | App-Registrierung mit Client-Secret, `Mail.Send` und für Anhänge über 3 MB `Mail.ReadWrite`, beide als Exchange-Rolle auf das Absenderpostfach beschränkt (siehe [Installation](#installation), Schritt 3) |
+| Entra ID | App-Registrierung mit Client-Secret, `Mail.Send` und für Anhänge über 3 MB `Mail.ReadWrite`, beide als Exchange-Rolle auf das Absenderpostfach beschränkt (siehe [Installation](#installation), Schritt 3), optional `Application.Read.All` für den Ablauf des Secrets |
 | Datenbank | MariaDB/MySQL (lokal SQLite über WordPress Studio) |
 | Sprache | Deutsch, Englisch (`en_US`, `en_GB`) |
 | Dokumentation | [Architektur und DB-Schema](docs/architecture.md), [Schnittstellen](docs/api-spec.md), [Roadmap](docs/roadmap.md) |
@@ -43,6 +43,11 @@ Server, mit Mail-Protokoll, automatischer Wiederholung und SMTP als Ausweichweg.
 - **Drosselung:** Bei 429 und 503 wartet das Plugin die verlangte Zeit (`Retry-After`, sonst 2, 4, 8 Sekunden) und
   versucht es bis zu dreimal erneut, bei 504 nie (die Mail könnte schon verschickt sein). Verlangt Graph mehr als 30
   Sekunden oder wurde für eine Mail schon 60 Sekunden gewartet, bricht es ab, danach greift die Wiederholung per Cron.
+- **Ablauf des Client-Secrets:** Der Tab *Entra ID* zeigt, wann das verwendete Secret abläuft (aus Entra ID mit
+  `Application.Read.All`, sonst ein von Hand eingetragenes Datum). Ab 30 Tagen vorher warnt das Backend, ab 14 Tagen kommt
+  täglich eine Erinnerung per E-Mail (Empfänger einstellbar, abschaltbar), ab 7 Tagen auch an alle Administratoren. Nach
+  dem Ablauf kommt sie nur noch über den SMTP-Ausweichweg an. Gelten die Zugangsdaten von *Sync for Microsoft Entra ID*,
+  wird der Ablauf nur angezeigt, es warnt und erinnert dann jenes Plugin.
 - **Zusammen mit Sync for Microsoft Entra ID** (ab 3.0.0): Ohne eigene Angaben gelten dessen Zugangsdaten, und dessen
   Zusammenfassung per E-Mail enthält auch gesendete und gescheiterte Mails.
 
@@ -52,7 +57,7 @@ zugestellten Mails vor, verschlüsselt und höchstens 30 Tage.
 ## Installation
 
 1. Plugin-Ordner nach `wp-content/plugins/hbaes-entra-graphmail` kopieren und aktivieren.
-2. **Zugangsdaten:** Auf dem Tab *Verbindung* Mandanten-ID, Client-ID und Client-Secret einer App-Registrierung eintragen.
+2. **Zugangsdaten:** Auf dem Tab *Entra ID* Mandanten-ID, Client-ID und Client-Secret einer App-Registrierung eintragen.
    Das Secret wird verschlüsselt gespeichert, besser steht es in `wp-config.php`. Ist *Sync for Microsoft Entra ID* aktiv
    und eingerichtet, kann der Tab leer bleiben. Alle Konstanten sind optional:
 
@@ -95,6 +100,10 @@ zugestellten Mails vor, verschlüsselt und höchstens 30 Tage.
    Name, Role, CustomResourceScope`. In der App-Registrierung unter *API-Berechtigungen* dürfen danach weder `Mail.Send`
    noch `Mail.ReadWrite` als Anwendungsberechtigung stehen. Neue Zuweisungen wirken nach 30 Minuten bis 2 Stunden.
 
+   Optional: `Application.Read.All` als Anwendungsberechtigung in Entra ID (mit Administratorzustimmung), damit das Plugin
+   das Ablaufdatum des Client-Secrets selbst liest. Sie liest nur Metadaten, gilt aber für alle App-Registrierungen des
+   Mandanten. Ohne sie das Datum auf dem Tab *Entra ID* von Hand eintragen.
+
    Dann auf dem Tab *E-Mail* den Versand einschalten, das Postfach eintragen, speichern und eine Testmail senden. Die
    Testmail hat keinen Anhang, sie prüft nur `Mail.Send`.
 
@@ -109,14 +118,14 @@ Die Konstanten `HBAES_ENTRASYNC_SCHLUESSEL` und `HBAES_ENTRASYNC_SMTP_PASSWORT` 
 
 ## Bedienung
 
-**Backend:** *Einstellungen → Graph Mail for Microsoft Entra ID* mit Statusübersicht und den Tabs *E-Mail* (Versand, Wiederholung, SMTP,
-Testmails), *Verbindung* (Zugangsdaten), *Mail-Protokoll* (die letzten 50 Mails), *Nicht zugestellt* (ansehen, erneut
+**Backend:** *Einstellungen → Graph Mail for Microsoft Entra ID* mit Statusübersicht und den Tabs *Entra ID*
+(Zugangsdaten, Ablauf des Client-Secrets, Erinnerung), *E-Mail* (Versand, Wiederholung, SMTP, Testmails), *Mail-Protokoll* (die letzten 50 Mails), *Nicht zugestellt* (ansehen, erneut
 senden, verwerfen) und *Über*. Zugriff nur mit `manage_options`.
 
 **WP-CLI** (in WordPress Studio mit `studio wp`, auf einem Server mit `wp`):
 
 ```powershell
-studio wp graphmail status                         # Zugangsdaten, Versand, Wiederholung, SMTP, nicht zugestellte Mails
+studio wp graphmail status                         # Zugangsdaten, Ablauf des Secrets, Versand, Wiederholung, SMTP, nicht zugestellte Mails
 studio wp graphmail testmail ich@firma.de [--smtp] # Testmail über Graph bzw. direkt per SMTP
 studio wp graphmail protokoll --anzahl=50          # gesendete und gescheiterte Mails (ohne Inhalt)
 ```
@@ -146,6 +155,11 @@ studio wp i18n make-mo wp-content\plugins\hbaes-entra-graphmail\languages
 ```
 
 ## Changelog
+
+### 1.1.0
+
+- Tab *Verbindung* heißt jetzt *Entra ID* und steht an erster Stelle.
+- Neu: Ablauf des Client-Secrets mit Anzeige, Datum von Hand, Warnung im Backend und Erinnerung per E-Mail.
 
 ### 1.0.0
 

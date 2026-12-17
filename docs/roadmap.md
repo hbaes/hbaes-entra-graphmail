@@ -1,6 +1,6 @@
 # Roadmap
 
-Alle Aufgaben des Plugins „Graph Mail for Microsoft Entra ID“. Stand: Version 1.0.0. Die Vorgeschichte (1.3.0 bis 2.0.0) steht in der
+Alle Aufgaben des Plugins „Graph Mail for Microsoft Entra ID“. Stand: Version 1.1.0. Die Vorgeschichte (1.3.0 bis 2.0.0) steht in der
 Roadmap von `hbaes-entrasync`.
 
 ## Erledigt
@@ -15,13 +15,19 @@ Roadmap von `hbaes-entrasync`.
 - [x] Tests (`tests/`)
 - [x] Screenshots für wordpress.org (`.wordpress-org/`, Demo-Daten)
 
+### 1.1.0 – Tab „Entra ID“, Ablauf des Client-Secrets
+
+- [x] Tab *Verbindung* in *Entra ID* umbenannt und an die erste Stelle gesetzt
+- [x] Ablauf des Client-Secrets: Anzeige aus Entra ID, Datum von Hand, „Jetzt prüfen“, Warnung, Erinnerungsmail, WP-CLI `status`
+- [x] Tests (`test_secret.php`)
+
 ## Offen
 
 - [ ] (keine offenen Wünsche)
 
 ### Bekannte Einschränkungen
 
-- [ ] Der Ablauf eines eigenen Client-Secrets wird nicht überwacht (nur der des Secrets von Sync for Microsoft Entra ID)
+- [ ] Nach dem Ablauf des Secrets kommt die Erinnerungsmail nur noch über den SMTP-Ausweichweg an
 - [ ] Automatische Wiederholung: `wp_mail()` meldet die ursprüngliche Mail als gescheitert, auch wenn sie später zugestellt
       wird. Abhilfe: „SMTP sofort“
 - [ ] Anhänge zusammen höchstens 150 MB (über 3 MB nur mit `Mail.ReadWrite`, dann immer in „Gesendete Elemente“), eigene

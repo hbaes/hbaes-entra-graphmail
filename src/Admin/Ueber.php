@@ -52,6 +52,7 @@ final class Ueber {
 			__( 'Mail-Protokoll', 'hbaes-entra-graphmail' ) => __( 'Jede gesendete oder gescheiterte Mail mit Empfänger, Betreff und Dauer, ohne Inhalt.', 'hbaes-entra-graphmail' ),
 			__( 'Nicht zugestellte Mails', 'hbaes-entra-graphmail' ) => __( '30 Tage verschlüsselt gespeichert, ansehen, erneut senden oder verwerfen.', 'hbaes-entra-graphmail' ),
 			__( 'Wiederholung und SMTP', 'hbaes-entra-graphmail' ) => __( 'Vorübergehende Fehler werden automatisch wiederholt, danach oder sofort folgt SMTP als Ausweichweg.', 'hbaes-entra-graphmail' ),
+			__( 'Ablauf des Client-Secrets', 'hbaes-entra-graphmail' ) => __( 'Anzeige auf dem Tab Entra ID, Warnung im Backend und tägliche Erinnerung per E-Mail, bevor das Secret abläuft.', 'hbaes-entra-graphmail' ),
 			__( 'Zusammen mit Sync for Microsoft Entra ID', 'hbaes-entra-graphmail' ) => __( 'Optional: Ist das Schwester-Plugin aktiv, werden ohne eigene Angaben dessen Zugangsdaten verwendet, und seine Zusammenfassung per E-Mail enthält auch die Mails.', 'hbaes-entra-graphmail' ),
 		);
 	}

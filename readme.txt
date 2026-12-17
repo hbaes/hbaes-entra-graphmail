@@ -4,7 +4,7 @@ Tags: microsoft-graph, exchange-online, wp-mail, smtp, mail-log
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,7 @@ Graph Mail for Microsoft Entra ID replaces the mail transport of WordPress: ever
 * Undelivered mail is kept encrypted (AES-256-GCM) for 30 days and can be viewed, resent or discarded.
 * Automatic retries for temporary Graph errors and an SMTP fallback.
 * Always CC / always BCC addresses, different senders become Reply-To.
+* Shows when the client secret expires, warns in the admin area and sends reminder e-mails.
 * Works on its own or together with Sync for Microsoft Entra ID: without its own credentials it uses those of the sister plugin, and the summary e-mail of the sister plugin covers e-mail delivery.
 
 = WP-CLI =
@@ -31,19 +32,19 @@ The source language of the plugin is German. English translations (en_US, en_GB)
 
 == External services ==
 
-This plugin connects to Microsoft services. Connections are made from your server, only after credentials are available and sending is enabled.
+This plugin connects to Microsoft services. Connections are made from your server, only after credentials are available.
 
 **Microsoft identity platform (login.microsoftonline.com)**
 
 * Purpose: obtaining access tokens for Microsoft Graph.
 * Data sent: tenant ID, client ID, client secret, requested scope.
-* When: when e-mail is sent and no valid token is cached.
+* When: when e-mail is sent or the expiry date of the client secret is checked and no valid token is cached.
 
 **Microsoft Graph (graph.microsoft.com)**
 
-* Purpose: sending e-mail. Large attachments are uploaded to the upload address returned by Microsoft Graph.
-* Data sent: the access token and the complete message (sender mailbox, recipients, subject, content, attachments).
-* When: whenever WordPress sends e-mail.
+* Purpose: sending e-mail and reading the expiry date of the client secret. Large attachments are uploaded to the upload address returned by Microsoft Graph.
+* Data sent: the access token and the complete message (sender mailbox, recipients, subject, content, attachments). For the expiry date only the access token and the client ID.
+* When: whenever WordPress sends e-mail. The expiry date is requested once a day, when the *Entra ID* tab is opened with outdated data and when you click *Check now*.
 
 Microsoft terms of use: https://www.microsoft.com/legal/terms-of-use
 Microsoft privacy statement: https://privacy.microsoft.com/privacystatement
@@ -53,9 +54,10 @@ If you enable the SMTP fallback, e-mail that Graph does not deliver is sent to t
 == Installation ==
 
 1. Install and activate the plugin.
-2. Create an app registration in the Microsoft Entra admin center with a client secret and enter tenant ID, client ID and secret on the *Connection* tab. Skip this if Sync for Microsoft Entra ID is active and configured.
+2. Create an app registration in the Microsoft Entra admin center with a client secret and enter tenant ID, client ID and secret on the *Entra ID* tab. Skip this if Sync for Microsoft Entra ID is active and configured.
 3. Grant `Mail.Send` (and `Mail.ReadWrite` for attachments over 3 MB) with RBAC for Applications in Exchange Online, scoped to the sender mailbox only, not as an Entra ID permission.
-4. Enter the sender mailbox on the *E-mail* tab, enable sending, save and send a test mail.
+4. Optional: grant `Application.Read.All` as an application permission in Microsoft Entra ID so that the plugin can read the expiry date of the client secret. Otherwise enter the date by hand.
+5. Enter the sender mailbox on the *E-mail* tab, enable sending, save and send a test mail.
 
 == Frequently Asked Questions ==
 
@@ -69,7 +71,7 @@ Update it to 3.0.0 and activate this plugin. Settings, SMTP password, mail log a
 
 = Is the expiry of the client secret monitored? =
 
-Not by this plugin. If you use the credentials of Sync for Microsoft Entra ID, that plugin warns you before the secret expires.
+Yes. The *Entra ID* tab shows the expiry date, read from Microsoft Entra ID (needs `Application.Read.All`) or entered by hand. The admin area warns 30 days before, and reminder e-mails are sent daily from 14 days before. If you use the credentials of Sync for Microsoft Entra ID, that plugin sends the warnings and reminders.
 
 == Screenshots ==
 
@@ -77,9 +79,13 @@ Not by this plugin. If you use the credentials of Sync for Microsoft Entra ID, t
 2. Mail log with recipients, subject, method, duration and errors, never the content.
 3. Undelivered mail: view, resend or discard.
 4. Content of an undelivered mail.
-5. Credentials of the app registration.
+5. Credentials of the app registration and expiry of the client secret.
 
 == Changelog ==
+
+= 1.1.0 =
+* The *Connection* tab is now called *Entra ID* and comes first.
+* New: expiry of the client secret with display, manual date, admin warning and reminder e-mails.
 
 = 1.0.0 =
 * First release as a separate plugin, previously part of Sync for Microsoft Entra ID 2.x.

@@ -59,6 +59,7 @@ $GLOBALS['az_warten']    = array();  // Wartezeiten, die das Plugin vor Wiederho
 $GLOBALS['az_fehler']    = array();  // Regulärer Ausdruck => HTTP-Status für einzelne Graph-Adressen.
 $GLOBALS['az_entwuerfe'] = array();  // Entwürfe im Mock-Postfach (Upload-Session): id => postfach, nachricht, anhaenge, gesendet, geloescht.
 $GLOBALS['az_uploads']   = array();  // Upload-Sessions: URL => array( entwurf, name, size, empfangen, teile, token ).
+$GLOBALS['az_secrets']   = array();  // Secrets der App-Registrierung wie von Graph (passwordCredentials).
 $GLOBALS['az_token']     = array();  // Zuletzt an den Token-Endpunkt geschickte Daten samt URL.
 
 // Vor Wiederholungen nie wirklich warten, nur merken.
@@ -158,6 +159,9 @@ add_filter(
 		if ( 200 !== $GLOBALS['az_http_code'] ) {
 			return $antwort( $GLOBALS['az_http_code'], array( 'error' => array( 'message' => 'AZTEST-Fehler' ) ) );
 		}
+		if ( str_contains( $url, '/applications(appId=' ) ) {
+			return $antwort( 200, array( 'passwordCredentials' => $GLOBALS['az_secrets'] ) );
+		}
 		if ( preg_match( '#/v1\.0/users/([^/?]+)/sendMail$#', $url, $treffer ) ) {
 			$GLOBALS['az_mails'][] = array(
 				'postfach' => rawurldecode( $treffer[1] ),
@@ -230,6 +234,7 @@ register_shutdown_function(
 	static function (): void {
 		az_testdaten_entfernen();
 		delete_transient( Plugin::instanz()->graph->token_schluessel() );
+		Plugin::instanz()->secretablauf->zuruecksetzen();
 		if ( (int) wp_next_scheduled( Mailversand::WIEDERHOLEN_HOOK ) !== $GLOBALS['az_wiederholen_cron'] ) {
 			wp_clear_scheduled_hook( Mailversand::WIEDERHOLEN_HOOK );
 			if ( $GLOBALS['az_wiederholen_cron'] ) {

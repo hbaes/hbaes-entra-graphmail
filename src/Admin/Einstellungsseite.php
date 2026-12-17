@@ -10,6 +10,7 @@ namespace Hbaes\EntraGraphmail\Admin;
 use Hbaes\EntraGraphmail\Einstellungen;
 use Hbaes\EntraGraphmail\MailProtokoll;
 use Hbaes\EntraGraphmail\Mailversand;
+use Hbaes\EntraGraphmail\SecretAblauf;
 use Hbaes\EntraGraphmail\SmtpVersand;
 
 // Direkten Aufruf der Datei verhindern.
@@ -31,6 +32,9 @@ final class Einstellungsseite {
 	/** Aktion „SMTP-Testmail senden“. */
 	private const AKTION_SMTP_TESTMAIL = 'hbaes_entra_graphmail_smtp_testmail';
 
+	/** Aktion „Jetzt prüfen“ (Ablauf des Client-Secrets). */
+	private const AKTION_SECRET = 'hbaes_entra_graphmail_secret_pruefen';
+
 	/**
 	 * Tab „Nicht zugestellt“.
 	 *
@@ -45,12 +49,14 @@ final class Einstellungsseite {
 	 * @param Mailversand   $mailversand   Mailversand.
 	 * @param MailProtokoll $mailprotokoll Mail-Protokoll.
 	 * @param SmtpVersand   $smtp          SMTP als Ausweichweg.
+	 * @param SecretAblauf  $secretablauf  Ablauf des Client-Secrets.
 	 */
 	public function __construct(
 		private readonly Einstellungen $einstellungen,
 		private readonly Mailversand $mailversand,
 		private readonly MailProtokoll $mailprotokoll,
-		private readonly SmtpVersand $smtp
+		private readonly SmtpVersand $smtp,
+		private readonly SecretAblauf $secretablauf
 	) {
 		$this->nichtzugestellt = new NichtZugestellt( $mailversand, $mailprotokoll );
 	}
@@ -65,6 +71,7 @@ final class Einstellungsseite {
 		add_action( 'admin_init', array( $this, 'einstellungen_registrieren' ) );
 		add_action( 'admin_post_' . self::AKTION_TESTMAIL, array( $this, 'testmail' ) );
 		add_action( 'admin_post_' . self::AKTION_SMTP_TESTMAIL, array( $this, 'testmail' ) );
+		add_action( 'admin_post_' . self::AKTION_SECRET, array( $this, 'secret_pruefen' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'skripte' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( HBAES_ENTRA_GRAPHMAIL_FILE ), array( $this, 'plugin_links' ) );
 		$this->nichtzugestellt->registrieren();
@@ -130,6 +137,22 @@ final class Einstellungsseite {
 	}
 
 	/**
+	 * Handler für den Link „Jetzt prüfen“ beim Ablauf des Client-Secrets (admin-post.php).
+	 *
+	 * @return void
+	 */
+	public function secret_pruefen(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Keine Berechtigung.', 'hbaes-entra-graphmail' ), 403 );
+		}
+		check_admin_referer( self::AKTION_SECRET );
+		if ( $this->einstellungen->vollstaendig() ) {
+			$this->secretablauf->aktualisieren();
+		}
+		wp_safe_redirect( self::url( 'verbindung' ) );
+		exit;
+	}
+	/**
 	 * Menüeintrag.
 	 *
 	 * @return void
@@ -171,8 +194,8 @@ final class Einstellungsseite {
 			return;
 		}
 		$tabs = array(
+			'verbindung'      => __( 'Entra ID', 'hbaes-entra-graphmail' ),
 			'mail'            => __( 'E-Mail', 'hbaes-entra-graphmail' ),
-			'verbindung'      => __( 'Verbindung', 'hbaes-entra-graphmail' ),
 			'protokoll'       => __( 'Mail-Protokoll', 'hbaes-entra-graphmail' ),
 			'nichtzugestellt' => $this->nichtzugestellt->tab_titel(),
 			'ueber'           => __( 'Über', 'hbaes-entra-graphmail' ),
@@ -257,7 +280,8 @@ final class Einstellungsseite {
 	}
 
 	/**
-	 * Tab „Verbindung“: eigene Zugangsdaten der App-Registrierung, sonst die von Sync for Microsoft Entra ID.
+	 * Tab „Entra ID“ (Schlüssel verbindung): eigene Zugangsdaten der App-Registrierung, sonst die von Sync for Microsoft
+	 * Entra ID, Ablauf des Client-Secrets und Erinnerung.
 	 *
 	 * @return void
 	 */
@@ -267,7 +291,7 @@ final class Einstellungsseite {
 		$herkunft = $this->einstellungen->herkunft();
 		?>
 		<p>
-			<?php esc_html_e( 'App-Registrierung in Entra ID, über die Mails gesendet werden. Sie braucht Mail.Send, für Anhänge über 3 MB zusätzlich Mail.ReadWrite, beide am besten per RBAC for Applications in Exchange Online nur für das Absenderpostfach.', 'hbaes-entra-graphmail' ); ?>
+			<?php esc_html_e( 'App-Registrierung in Entra ID, über die Mails gesendet werden. Sie braucht Mail.Send, für Anhänge über 3 MB zusätzlich Mail.ReadWrite, beide am besten per RBAC for Applications in Exchange Online nur für das Absenderpostfach. Optional Application.Read.All (Anwendungsberechtigung in Entra ID) für den Ablauf des Secrets.', 'hbaes-entra-graphmail' ); ?>
 		</p>
 		<?php if ( 'entrasync' === $herkunft ) : ?>
 			<div class="notice notice-info inline"><p><?php esc_html_e( 'Verwendet werden die Zugangsdaten von Sync for Microsoft Entra ID. Für eine eigene App-Registrierung nur für Mails hier eigene Zugangsdaten eintragen.', 'hbaes-entra-graphmail' ); ?></p></div>
@@ -311,6 +335,35 @@ final class Einstellungsseite {
 						<?php endif; ?>
 					</td>
 				</tr>
+				<tr>
+					<th scope="row"><label for="hbaes-entra-graphmail-secret-ablauf"><?php esc_html_e( 'Secret läuft ab', 'hbaes-entra-graphmail' ); ?></label></th>
+					<td>
+						<?php $this->secret_ablauf_anzeigen(); ?>
+						<input type="date" id="hbaes-entra-graphmail-secret-ablauf" name="<?php echo esc_attr( $name ); ?>[secret_ablauf]" value="<?php echo esc_attr( $werte['secret_ablauf'] ); ?>">
+						<p class="description"><?php esc_html_e( 'Ablaufdatum von Hand (aus Entra ID unter „Zertifikate & Geheimnisse“). Wird nur verwendet, wenn das Datum nicht aus Entra ID kommt, z. B. ohne Application.Read.All.', 'hbaes-entra-graphmail' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="hbaes-entra-graphmail-secret-erinnerung-an"><?php esc_html_e( 'Erinnerung per E-Mail', 'hbaes-entra-graphmail' ); ?></label></th>
+					<td>
+						<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[secret_erinnerung]" value="1" <?php checked( $werte['secret_erinnerung'] ); ?>>
+							<?php esc_html_e( 'Vor dem Ablauf des Secrets täglich erinnern', 'hbaes-entra-graphmail' ); ?></label><br>
+						<input type="text" class="large-text" id="hbaes-entra-graphmail-secret-erinnerung-an" name="<?php echo esc_attr( $name ); ?>[secret_erinnerung_an]" value="<?php echo esc_attr( implode( ', ', (array) $werte['secret_erinnerung_an'] ) ); ?>" placeholder="<?php echo esc_attr( (string) get_option( 'admin_email' ) ); ?>">
+						<?php if ( 'entrasync' === $herkunft ) : ?>
+							<p class="description"><strong><?php esc_html_e( 'Die Zugangsdaten kommen von Sync for Microsoft Entra ID, deshalb warnt und erinnert jenes Plugin. Diese Einstellung gilt erst mit eigenen Zugangsdaten.', 'hbaes-entra-graphmail' ); ?></strong></p>
+						<?php endif; ?>
+						<p class="description">
+							<?php
+							printf(
+								/* translators: 1: Tage (Erinnerung), 2: Tage (Administratoren) */
+								esc_html__( 'Ab %1$d Tagen vor Ablauf kommt täglich eine Mail an diese Adressen (leer = Administrator-Adresse der Site, mehrere mit Komma trennen), ab %2$d Tagen zusätzlich an alle Administratoren, auch nach dem Ablauf, bis ein neues Secret eingetragen ist. Nach dem Ablauf kommt sie nur noch per SMTP an, wenn der Ausweichweg eingerichtet ist.', 'hbaes-entra-graphmail' ),
+								(int) SecretAblauf::ERINNERUNG_TAGE,
+								(int) SecretAblauf::ADMIN_TAGE
+							);
+							?>
+						</p>
+					</td>
+				</tr>
 			</table>
 			</div>
 			<?php submit_button(); ?>
@@ -318,6 +371,86 @@ final class Einstellungsseite {
 		<?php
 	}
 
+	/**
+	 * Ablauf des Client-Secrets auf dem Tab „Entra ID“: verwendetes Secret mit Resttagen (farbig ab der Warnschwelle),
+	 * weitere Secrets der App, Fehler und Link „Jetzt prüfen“.
+	 *
+	 * @return void
+	 */
+	private function secret_ablauf_anzeigen(): void {
+		if ( ! $this->einstellungen->vollstaendig() ) {
+			echo '<p>' . esc_html__( 'Erst nach vollständigen Zugangsdaten.', 'hbaes-entra-graphmail' ) . '</p>';
+			return;
+		}
+		$stand     = $this->secretablauf->stand();
+		$ablauf    = $this->secretablauf->ablauf( false );
+		$format    = (string) get_option( 'date_format' );
+		$verwendet = null !== $stand ? $this->secretablauf->verwendete( $stand['secrets'] ) : array();
+
+		if ( null !== $ablauf ) {
+			if ( $ablauf['tage'] < 0 ) {
+				$farbe = '#d63638';
+				/* translators: %s: Datum */
+				$text = sprintf( __( 'Abgelaufen am %s', 'hbaes-entra-graphmail' ), wp_date( $format, $ablauf['ende'] ) );
+			} else {
+				$farbe = $ablauf['tage'] <= SecretAblauf::warntage() ? '#b32d2e' : '';
+				/* translators: 1: Datum, 2: Anzahl Tage */
+				$text = sprintf( _n( '%1$s (in %2$d Tag)', '%1$s (in %2$d Tagen)', $ablauf['tage'], 'hbaes-entra-graphmail' ), wp_date( $format, $ablauf['ende'] ), $ablauf['tage'] );
+			}
+			$quelle = 'graph' === $ablauf['quelle']
+				/* translators: %s: Beschreibung des Secrets in Entra ID */
+				? sprintf( __( 'aus Entra ID, Secret „%s“', 'hbaes-entra-graphmail' ), '' !== $ablauf['name'] ? $ablauf['name'] : '–' )
+				: __( 'von Hand eingetragen', 'hbaes-entra-graphmail' );
+			printf(
+				'<p><strong%1$s>%2$s</strong> – %3$s</p>',
+				'' !== $farbe ? ' style="color:' . esc_attr( $farbe ) . '"' : '',
+				esc_html( $text ),
+				esc_html( $quelle )
+			);
+		} else {
+			echo '<p>' . esc_html__( 'Unbekannt.', 'hbaes-entra-graphmail' ) . '</p>';
+		}
+
+		if ( null !== $stand && '' !== $stand['fehler'] ) {
+			echo '<p class="description" style="color:#b32d2e">' . esc_html( $stand['fehler'] ) . '</p>';
+		} elseif ( null !== $stand && ! $verwendet ) {
+			echo '<p class="description">' . esc_html__( 'Das verwendete Secret wurde in der App-Registrierung nicht gefunden (anderes Secret oder schon gelöscht).', 'hbaes-entra-graphmail' ) . '</p>';
+		}
+
+		$weitere = null !== $stand ? array_filter( $stand['secrets'], static fn( array $s ): bool => ! in_array( $s, $verwendet, true ) ) : array();
+		if ( $weitere ) {
+			echo '<details><summary>' . esc_html(
+				/* translators: %d: Anzahl */
+				sprintf( _n( '%d weiteres Secret der App', '%d weitere Secrets der App', count( $weitere ), 'hbaes-entra-graphmail' ), count( $weitere ) )
+			) . '</summary><ul>';
+			foreach ( $weitere as $secret ) {
+				printf(
+					'<li>%1$s: %2$s</li>',
+					esc_html( '' !== $secret['name'] ? $secret['name'] : '–' ),
+					esc_html(
+						$secret['ende'] <= time()
+							/* translators: %s: Datum */
+							? sprintf( __( 'abgelaufen am %s', 'hbaes-entra-graphmail' ), wp_date( $format, (int) $secret['ende'] ) )
+							/* translators: %s: Datum */
+							: sprintf( __( 'läuft ab am %s', 'hbaes-entra-graphmail' ), wp_date( $format, (int) $secret['ende'] ) )
+					)
+				);
+			}
+			echo '</ul></details>';
+		}
+
+		if ( null !== $stand ) {
+			printf(
+				'<p class="description">%1$s <a href="%2$s">%3$s</a></p>',
+				esc_html(
+					/* translators: %s: Datum und Uhrzeit */
+					sprintf( __( 'Geprüft: %s.', 'hbaes-entra-graphmail' ), wp_date( $format . ' ' . get_option( 'time_format' ), (int) $stand['zeit'] ) )
+				),
+				esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=' . self::AKTION_SECRET ), self::AKTION_SECRET ) ),
+				esc_html__( 'Jetzt prüfen', 'hbaes-entra-graphmail' )
+			);
+		}
+	}
 	/**
 	 * Tab „E-Mail“: Versand über Microsoft Graph und Testmail.
 	 *
@@ -577,17 +710,28 @@ final class Einstellungsseite {
 	 * @return array<int, array{titel: string, wert: string, zusatz: string, stufe: string, tab: string}>
 	 */
 	public function status_kacheln(): array {
-		$werte   = $this->einstellungen->alle();
-		$voll    = $this->einstellungen->vollstaendig();
-		$aktiv   = $this->mailversand->aktiv();
-		$smtp    = $this->smtp->aktiv();
-		$offen   = $this->mailprotokoll->anzahl_nicht_zugestellt();
+		$werte  = $this->einstellungen->alle();
+		$voll   = $this->einstellungen->vollstaendig();
+		$aktiv  = $this->mailversand->aktiv();
+		$smtp   = $this->smtp->aktiv();
+		$offen  = $this->mailprotokoll->anzahl_nicht_zugestellt();
+		$secret = $voll ? $this->secretablauf->ablauf( false ) : null;
+		$zusatz = array();
+		if ( 'entrasync' === $this->einstellungen->herkunft() ) {
+			$zusatz[] = __( 'von Sync for Microsoft Entra ID', 'hbaes-entra-graphmail' );
+		}
+		if ( null !== $secret ) {
+			$zusatz[] = $secret['tage'] < 0
+				? __( 'Client-Secret abgelaufen', 'hbaes-entra-graphmail' )
+				/* translators: %d: Anzahl Tage */
+				: sprintf( _n( 'Client-Secret noch %d Tag', 'Client-Secret noch %d Tage', $secret['tage'], 'hbaes-entra-graphmail' ), $secret['tage'] );
+		}
 		$kacheln = array(
 			array(
 				'titel'  => __( 'Verbindung', 'hbaes-entra-graphmail' ),
 				'wert'   => $voll ? __( 'Eingerichtet', 'hbaes-entra-graphmail' ) : __( 'Zugangsdaten fehlen', 'hbaes-entra-graphmail' ),
-				'zusatz' => 'entrasync' === $this->einstellungen->herkunft() ? __( 'von Sync for Microsoft Entra ID', 'hbaes-entra-graphmail' ) : '',
-				'stufe'  => $voll ? 'ok' : 'fehler',
+				'zusatz' => implode( ' · ', $zusatz ),
+				'stufe'  => ! $voll || ( null !== $secret && $secret['tage'] < 0 ) ? 'fehler' : ( null !== $secret && $secret['tage'] <= SecretAblauf::warntage() ? 'warnung' : 'ok' ),
 				'tab'    => 'verbindung',
 			),
 			array(
