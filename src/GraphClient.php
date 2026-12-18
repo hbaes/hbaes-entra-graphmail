@@ -96,6 +96,53 @@ final class GraphClient {
 		usort( $secrets, static fn( array $a, array $b ): int => $a['ende'] <=> $b['ende'] );
 		return $secrets;
 	}
+
+	/**
+	 * E-Mail-Adressen der Benutzer des Mandanten (GET /users, Feld mail, auch freigegebene Postfächer), für die
+	 * Auswahlliste des Absenderpostfachs. Braucht die Anwendungsberechtigung User.ReadBasic.All (oder User.Read.All).
+	 *
+	 * @param int $hoechstens Höchstzahl der Adressen (Seiten zu 999 werden bis dahin nachgeladen).
+	 * @return array{adressen: array<int, array{mail: string, name: string}>, vollstaendig: bool} Nach Adresse sortiert.
+	 * @throws GraphFehler Bei Fehlern (403 ohne User.ReadBasic.All).
+	 */
+	public function postfaecher_abrufen( int $hoechstens ): array {
+		$url          = self::GRAPH . '/users?$select=displayName,mail&$top=999';
+		$adressen     = array();
+		$vollstaendig = true;
+		while ( '' !== $url ) {
+			$daten = json_decode( $this->roh_anfrage( $url, 'GET', null, 'User.ReadBasic.All' ), true );
+			$daten = is_array( $daten ) ? $daten : array();
+			foreach ( (array) ( $daten['value'] ?? array() ) as $benutzer ) {
+				$mail = is_array( $benutzer ) ? strtolower( (string) ( $benutzer['mail'] ?? '' ) ) : '';
+				// Gleiche Adresse mehrfach: der erste Anzeigename bleibt.
+				if ( '' === $mail || ! is_email( $mail ) || isset( $adressen[ $mail ] ) ) {
+					continue;
+				}
+				$adressen[ $mail ] = (string) ( $benutzer['displayName'] ?? '' );
+			}
+			$url = (string) ( $daten['@odata.nextLink'] ?? '' );
+			// Nur Folgeseiten von Graph selbst laden.
+			if ( '' !== $url && ! str_starts_with( $url, self::GRAPH . '/' ) ) {
+				$url = '';
+			}
+			if ( '' !== $url && count( $adressen ) >= $hoechstens ) {
+				$vollstaendig = false;
+				break;
+			}
+		}
+		ksort( $adressen );
+		$liste = array();
+		foreach ( array_slice( $adressen, 0, $hoechstens, true ) as $mail => $name ) {
+			$liste[] = array(
+				'mail' => (string) $mail,
+				'name' => $name,
+			);
+		}
+		return array(
+			'adressen'     => $liste,
+			'vollstaendig' => $vollstaendig && count( $adressen ) <= $hoechstens,
+		);
+	}
 	/**
 	 * Transient-Schlüssel des Tokens (je Mandant und App).
 	 *

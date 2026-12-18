@@ -1,6 +1,6 @@
 # Roadmap
 
-Alle Aufgaben des Plugins „Graph Mail for Microsoft Entra“. Stand: Version 1.1.1. Die Vorgeschichte (1.3.0 bis 2.0.0) steht in der
+Alle Aufgaben des Plugins „Graph Mail for Microsoft Entra“. Stand: Version 1.2.0. Die Vorgeschichte (1.3.0 bis 2.0.0) steht in der
 Roadmap von `hbaes-entrasync`.
 
 ## Erledigt
@@ -26,6 +26,12 @@ Roadmap von `hbaes-entrasync`.
 - [x] Umbenannt in „Graph Mail for Microsoft Entra“ (Slug und Textdomain unverändert)
 - [x] Links zum Unterstützen (Ko-fi, Buy Me a Coffee) in `README.md` und `readme.txt`
 - [x] Prompts in `docs/prompts.md`
+
+### 1.2.0 – Auswahl des Absenderpostfachs
+
+- [x] Absenderpostfach frei eingeben oder aus einer filterbaren Liste aller Adressen des Mandanten wählen
+      (`User.ReadBasic.All`, optional), „Liste aktualisieren“
+- [x] Tests (`test_postfaecher.php`)
 
 ## Offen
 

@@ -73,6 +73,13 @@ final class Plugin {
 	public readonly SecretAblauf $secretablauf;
 
 	/**
+	 * E-Mail-Adressen des Mandanten für die Auswahl des Absenderpostfachs.
+	 *
+	 * @var Postfaecher
+	 */
+	public readonly Postfaecher $postfaecher;
+
+	/**
 	 * Übernahme der Maildaten aus Sync for Microsoft Entra ID 2.x.
 	 *
 	 * @var Uebernahme
@@ -89,6 +96,7 @@ final class Plugin {
 		$this->smtp          = new SmtpVersand( $this->einstellungen );
 		$this->mailversand   = new Mailversand( $this->einstellungen, $this->graph, $this->mailprotokoll, $this->smtp );
 		$this->secretablauf  = new SecretAblauf( $this->einstellungen, $this->graph );
+		$this->postfaecher   = new Postfaecher( $this->einstellungen, $this->graph );
 		$this->uebernahme    = new Uebernahme( $this->mailprotokoll );
 	}
 
@@ -122,7 +130,7 @@ final class Plugin {
 		// Übersetzungen aus languages/ lädt WordPress ab 6.8 selbst über „Domain Path“ im Plugin-Header (Quellsprache ist Deutsch).
 
 		if ( is_admin() ) {
-			( new Admin\Einstellungsseite( $this->einstellungen, $this->mailversand, $this->mailprotokoll, $this->smtp, $this->secretablauf ) )->registrieren();
+			( new Admin\Einstellungsseite( $this->einstellungen, $this->mailversand, $this->mailprotokoll, $this->smtp, $this->secretablauf, $this->postfaecher ) )->registrieren();
 			( new Admin\Hinweise( $this->einstellungen, $this->mailversand ) )->registrieren();
 		}
 
@@ -197,6 +205,7 @@ final class Plugin {
 		$this->deaktivieren();
 		delete_transient( $this->graph->token_schluessel() );
 		$this->secretablauf->zuruecksetzen();
+		$this->postfaecher->zuruecksetzen();
 		$this->mailprotokoll->tabelle_loeschen();
 		delete_option( Einstellungen::OPTION );
 		delete_option( MailProtokoll::OPTION_SCHEMA );

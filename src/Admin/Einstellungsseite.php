@@ -10,6 +10,7 @@ namespace Hbaes\EntraGraphmail\Admin;
 use Hbaes\EntraGraphmail\Einstellungen;
 use Hbaes\EntraGraphmail\MailProtokoll;
 use Hbaes\EntraGraphmail\Mailversand;
+use Hbaes\EntraGraphmail\Postfaecher;
 use Hbaes\EntraGraphmail\SecretAblauf;
 use Hbaes\EntraGraphmail\SmtpVersand;
 
@@ -35,6 +36,9 @@ final class Einstellungsseite {
 	/** Aktion „Jetzt prüfen“ (Ablauf des Client-Secrets). */
 	private const AKTION_SECRET = 'hbaes_entra_graphmail_secret_pruefen';
 
+	/** Aktion „Liste aktualisieren“ für die Auswahl des Absenderpostfachs. */
+	private const AKTION_POSTFAECHER = 'hbaes_entra_graphmail_postfaecher';
+
 	/**
 	 * Tab „Nicht zugestellt“.
 	 *
@@ -50,13 +54,15 @@ final class Einstellungsseite {
 	 * @param MailProtokoll $mailprotokoll Mail-Protokoll.
 	 * @param SmtpVersand   $smtp          SMTP als Ausweichweg.
 	 * @param SecretAblauf  $secretablauf  Ablauf des Client-Secrets.
+	 * @param Postfaecher   $postfaecher   Adressen des Mandanten für das Absenderpostfach.
 	 */
 	public function __construct(
 		private readonly Einstellungen $einstellungen,
 		private readonly Mailversand $mailversand,
 		private readonly MailProtokoll $mailprotokoll,
 		private readonly SmtpVersand $smtp,
-		private readonly SecretAblauf $secretablauf
+		private readonly SecretAblauf $secretablauf,
+		private readonly Postfaecher $postfaecher
 	) {
 		$this->nichtzugestellt = new NichtZugestellt( $mailversand, $mailprotokoll );
 	}
@@ -72,6 +78,7 @@ final class Einstellungsseite {
 		add_action( 'admin_post_' . self::AKTION_TESTMAIL, array( $this, 'testmail' ) );
 		add_action( 'admin_post_' . self::AKTION_SMTP_TESTMAIL, array( $this, 'testmail' ) );
 		add_action( 'admin_post_' . self::AKTION_SECRET, array( $this, 'secret_pruefen' ) );
+		add_action( 'admin_post_' . self::AKTION_POSTFAECHER, array( $this, 'postfaecher_aktualisieren' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'skripte' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( HBAES_ENTRA_GRAPHMAIL_FILE ), array( $this, 'plugin_links' ) );
 		$this->nichtzugestellt->registrieren();
@@ -150,6 +157,23 @@ final class Einstellungsseite {
 			$this->secretablauf->aktualisieren();
 		}
 		wp_safe_redirect( self::url( 'verbindung' ) );
+		exit;
+	}
+
+	/**
+	 * Handler für den Link „Liste aktualisieren“ beim Absenderpostfach (admin-post.php).
+	 *
+	 * @return void
+	 */
+	public function postfaecher_aktualisieren(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Keine Berechtigung.', 'hbaes-entra-graphmail' ), 403 );
+		}
+		check_admin_referer( self::AKTION_POSTFAECHER );
+		if ( $this->einstellungen->vollstaendig() ) {
+			$this->postfaecher->aktualisieren();
+		}
+		wp_safe_redirect( self::url( 'mail' ) );
 		exit;
 	}
 	/**
@@ -452,6 +476,57 @@ final class Einstellungsseite {
 		}
 	}
 	/**
+	 * Auswahlliste der Adressen des Mandanten für das Absenderpostfach (datalist) samt Stand und Hinweis. Ohne
+	 * Zugangsdaten oder ohne User.ReadBasic.All bleibt das Feld eine freie Eingabe.
+	 *
+	 * @return void
+	 */
+	private function postfaecher_anzeigen(): void {
+		if ( ! $this->einstellungen->vollstaendig() ) {
+			return;
+		}
+		$stand = $this->postfaecher->stand();
+		if ( null === $stand ) {
+			return;
+		}
+		echo '<datalist id="hbaes-entra-graphmail-postfaecher">';
+		foreach ( $stand['adressen'] as $adresse ) {
+			printf( '<option value="%1$s">%2$s</option>', esc_attr( $adresse['mail'] ), esc_html( $adresse['name'] ) );
+		}
+		echo '</datalist>';
+
+		$link = sprintf(
+			'<a href="%1$s">%2$s</a>',
+			esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=' . self::AKTION_POSTFAECHER ), self::AKTION_POSTFAECHER ) ),
+			esc_html__( 'Liste aktualisieren', 'hbaes-entra-graphmail' )
+		);
+		if ( '' !== $stand['fehler'] ) {
+			printf(
+				'<p class="description">%1$s <span style="color:#b32d2e">%2$s</span> %3$s</p>',
+				esc_html__( 'Keine Auswahlliste, die Adresse bitte von Hand eingeben. Für die Liste braucht die App die Anwendungsberechtigung User.ReadBasic.All (optional).', 'hbaes-entra-graphmail' ),
+				esc_html( $stand['fehler'] ),
+				$link // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Oben escaped.
+			);
+			return;
+		}
+		$text = sprintf(
+			/* translators: 1: Anzahl Adressen, 2: Datum und Uhrzeit */
+			_n( '%1$d Adresse aus Entra ID zur Auswahl (Stand: %2$s), Eingabe filtert die Liste. Jede andere Adresse ist ebenfalls möglich.', '%1$d Adressen aus Entra ID zur Auswahl (Stand: %2$s), Eingabe filtert die Liste. Jede andere Adresse ist ebenfalls möglich.', count( $stand['adressen'] ), 'hbaes-entra-graphmail' ),
+			count( $stand['adressen'] ),
+			wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $stand['zeit'] )
+		);
+		if ( empty( $stand['vollstaendig'] ) ) {
+			/* translators: %d: Höchstzahl Adressen */
+			$text .= ' ' . sprintf( __( 'Nur die ersten %d Adressen.', 'hbaes-entra-graphmail' ), Postfaecher::MAX_ADRESSEN );
+		}
+		printf(
+			'<p class="description">%1$s %2$s</p>',
+			esc_html( $text ),
+			$link // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Oben escaped.
+		);
+	}
+
+	/**
 	 * Tab „E-Mail“: Versand über Microsoft Graph und Testmail.
 	 *
 	 * @return void
@@ -492,7 +567,8 @@ final class Einstellungsseite {
 				<tr>
 					<th scope="row"><label for="hbaes-entra-graphmail-mail-absender"><?php esc_html_e( 'Absenderpostfach', 'hbaes-entra-graphmail' ); ?></label></th>
 					<td>
-						<input type="email" class="regular-text" id="hbaes-entra-graphmail-mail-absender" name="<?php echo esc_attr( $name ); ?>[mail_absender]" value="<?php echo esc_attr( $werte['mail_absender'] ); ?>" placeholder="noreply@firma.de">
+						<input type="email" class="regular-text" id="hbaes-entra-graphmail-mail-absender" name="<?php echo esc_attr( $name ); ?>[mail_absender]" value="<?php echo esc_attr( $werte['mail_absender'] ); ?>" placeholder="noreply@firma.de" list="hbaes-entra-graphmail-postfaecher" autocomplete="off">
+						<?php $this->postfaecher_anzeigen(); ?>
 						<p class="description"><?php esc_html_e( 'Postfach oder freigegebenes Postfach in Exchange Online. Absender ist immer diese Adresse, eine abweichende Absenderadresse (z. B. aus einem Kontaktformular) wird zur Antwortadresse.', 'hbaes-entra-graphmail' ); ?></p>
 					</td>
 				</tr>

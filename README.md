@@ -6,11 +6,11 @@ Server, mit Mail-Protokoll, automatischer Wiederholung und SMTP als Ausweichweg.
 
 | | |
 |---|---|
-| Version | 1.1.1 |
+| Version | 1.2.0 |
 | Schema-Version | 1 |
 | WordPress | ab 6.8 |
 | PHP | ab 8.2 mit OpenSSL |
-| Entra ID | App-Registrierung mit Client-Secret, `Mail.Send` und für Anhänge über 3 MB `Mail.ReadWrite`, beide als Exchange-Rolle auf das Absenderpostfach beschränkt (siehe [Installation](#installation), Schritt 3), optional `Application.Read.All` für den Ablauf des Secrets |
+| Entra ID | App-Registrierung mit Client-Secret, `Mail.Send` und für Anhänge über 3 MB `Mail.ReadWrite`, beide als Exchange-Rolle auf das Absenderpostfach beschränkt (siehe [Installation](#installation), Schritt 3), optional `Application.Read.All` für den Ablauf des Secrets und `User.ReadBasic.All` für die Auswahlliste des Absenderpostfachs |
 | Datenbank | MariaDB/MySQL (lokal SQLite über WordPress Studio) |
 | Sprache | Deutsch, Englisch (`en_US`, `en_GB`) |
 | Dokumentation | [Architektur und DB-Schema](docs/architecture.md), [Schnittstellen](docs/api-spec.md), [Roadmap](docs/roadmap.md) |
@@ -26,7 +26,8 @@ Server, mit Mail-Protokoll, automatischer Wiederholung und SMTP als Ausweichweg.
   Antwortadresse. Optional landen die Mails in *Gesendete Elemente*, feste Adressen bekommen auf Wunsch jede Mail als
   Kopie (*Immer CC*) bzw. Blindkopie (*Immer BCC*). Scheitert der Versand, gibt es keinen Rückfall auf
   den Server. Jede Mail steht im eigenen *Mail-Protokoll* (Empfänger, Betreff, Anhänge, Verfahren, Dauer, Fehler, nie
-  der Inhalt). Mit Button *Testmail senden*.
+  der Inhalt). Mit Button *Testmail senden*. Das Absenderpostfach lässt sich frei eintragen oder aus einer filterbaren
+  Liste aller E-Mail-Adressen des Mandanten wählen (optional, `User.ReadBasic.All`).
 - **Nicht zugestellte Mails:** Scheitert der Versand über Graph, bleibt die Mail samt Inhalt und Anhängen (zusammen bis
   5 MB) 30 Tage verschlüsselt gespeichert (AES-256-GCM). Der Tab *Nicht zugestellt* zeigt sie in einer Liste, *Ansehen*
   öffnet sie in einem Popup im Stil eines Mailprogramms (Betreff, Absender, Empfänger, Fehler, Anhänge, Inhalt ohne
@@ -105,6 +106,11 @@ zugestellten Mails vor, verschlüsselt und höchstens 30 Tage.
    das Ablaufdatum des Client-Secrets selbst liest. Sie liest nur Metadaten, gilt aber für alle App-Registrierungen des
    Mandanten. Ohne sie das Datum auf dem Tab *Entra ID* von Hand eintragen.
 
+   Optional: `User.ReadBasic.All` als Anwendungsberechtigung in Entra ID (mit Administratorzustimmung), damit das Feld
+   *Absenderpostfach* die E-Mail-Adressen der Benutzer und freigegebenen Postfächer zur Auswahl anbietet (nur Name und
+   Adresse, Stand je Tag, Link *Liste aktualisieren*). Ohne sie bleibt das Feld eine freie Eingabe. Senden kann die App
+   trotzdem nur als die Postfächer, die die Exchange-Rolle erlaubt.
+
    Dann auf dem Tab *E-Mail* den Versand einschalten, das Postfach eintragen, speichern und eine Testmail senden. Die
    Testmail hat keinen Anhang, sie prüft nur `Mail.Send`.
 
@@ -163,6 +169,11 @@ Wenn dir das Plugin nützt, kannst du die Weiterentwicklung mit einem Kaffee unt
 - [Buy Me a Coffee](https://buymeacoffee.com/hbaes)
 
 ## Changelog
+
+### 1.2.0
+
+- Neu: Absenderpostfach frei eingeben oder aus einer filterbaren Liste aller E-Mail-Adressen des Mandanten wählen
+  (optional, `User.ReadBasic.All`).
 
 ### 1.1.1
 

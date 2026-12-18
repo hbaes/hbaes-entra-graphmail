@@ -248,7 +248,7 @@ $GLOBALS['az_einstellungen']['secret_ablauf'] = '';
 // Seite: Entra ID an erster Stelle, alle Felder vorhanden, Secret nie in der Ausgabe.
 $GLOBALS['az_secrets'] = array( az_secret( 'aztest-app', $h, time() + 10 * DAY_IN_SECONDS + HOUR_IN_SECONDS ), az_secret( 'fremd', '§§§', time() + 50 * DAY_IN_SECONDS ) );
 $ablauf->aktualisieren();
-$seite = new Einstellungsseite( Plugin::instanz()->einstellungen, Plugin::instanz()->mailversand, Plugin::instanz()->mailprotokoll, Plugin::instanz()->smtp, $ablauf );
+$seite = new Einstellungsseite( Plugin::instanz()->einstellungen, Plugin::instanz()->mailversand, Plugin::instanz()->mailprotokoll, Plugin::instanz()->smtp, $ablauf, Plugin::instanz()->postfaecher );
 
 /**
  * Rendert die Einstellungsseite mit einem Tab.

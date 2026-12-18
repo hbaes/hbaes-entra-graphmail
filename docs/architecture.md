@@ -1,7 +1,7 @@
 # Architektur
 
 Technische Übersicht über das Plugin „Graph Mail for Microsoft Entra“ mit dem vollständigen Datenbankschema.
-Stand: Version 1.1.1, Schema-Version 1. Die Schnittstellen stehen in [api-spec.md](api-spec.md).
+Stand: Version 1.2.0, Schema-Version 1. Die Schnittstellen stehen in [api-spec.md](api-spec.md).
 
 ## Klassen
 
@@ -9,12 +9,13 @@ PSR-4 unter `src/`, Namespace `Hbaes\EntraGraphmail\`, eigener Autoloader in `sr
 
 | Klasse | Aufgabe |
 |---|---|
-| `Plugin` | Singleton. Erzeugt die Dienste (`einstellungen`, `graph`, `mailprotokoll`, `smtp`, `mailversand`, `secretablauf`, `uebernahme`), registriert die Hooks, Aktivierung, Deaktivierung, Deinstallation. `entrasync_sendet()`: Sync for Microsoft Entra ID vor 3.0.0 ist aktiv |
+| `Plugin` | Singleton. Erzeugt die Dienste (`einstellungen`, `graph`, `mailprotokoll`, `smtp`, `mailversand`, `secretablauf`, `postfaecher`, `uebernahme`), registriert die Hooks, Aktivierung, Deaktivierung, Deinstallation. `entrasync_sendet()`: Sync for Microsoft Entra ID vor 3.0.0 ist aktiv |
 | `Einstellungen` | Option `hbaes_entra_graphmail_einstellungen` mit Standardwerten, `bereinigen()`, Zugangsdaten samt Herkunft (`herkunft()`) |
 | `GraphClient` | Client-Credentials-Flow, Token-Cache, `mail_senden()`, `mail_mit_upload_senden()`, `secrets_abrufen()`, Wiederholung bei Drosselung |
 | `GraphFehler` | `RuntimeException` für Anmelde-, Verbindungs- und API-Fehler, `wiederholen_nach()` |
 | `Uebernahme` | Einmalige Übernahme der Maildaten aus Sync for Microsoft Entra ID 1.x und 2.x |
 | `SecretAblauf` | Ablauf des Client-Secrets: Secrets der App über Graph, das verwendete erkannt am `hint` (erste drei Zeichen), sonst Datum von Hand. Warnung im Backend, Erinnerungsmail |
+| `Postfaecher` | E-Mail-Adressen des Mandanten (`GET /users`, `User.ReadBasic.All`) für die Auswahlliste des Absenderpostfachs, ein Tag im Transient |
 | `Admin\Einstellungsseite` | *Einstellungen → Graph Mail for Microsoft Entra* mit Statusübersicht und Tabs |
 | `Admin\Hinweise` | Hinweis, wenn der Versand eingeschaltet, aber unvollständig ist oder auf das Update von Sync for Microsoft Entra ID wartet |
 | `Admin\Ueber` | Tab *Über* |
@@ -45,6 +46,16 @@ Nur bei eigenen Zugangsdaten (`zustaendig()`), sonst übernimmt das Sync for Mic
 - Erinnerungsmail (`erinnern()`, im Aufräum-Cron) ab 14 Tagen an `secret_erinnerung_an` bzw. `admin_email`, ab 7 Tagen auch
   an alle Administratoren, nach dem Ablauf weiter, höchstens eine je Tag. Nach dem Ablauf lehnt Entra ID die Anmeldung ab,
   die Mail geht dann nur über den SMTP-Ausweichweg.
+
+### Auswahlliste des Absenderpostfachs
+
+Das Feld *Absenderpostfach* (Tab *E-Mail*) bleibt eine freie Eingabe (`type="email"`) mit einer `<datalist>` als
+Vorschlag, die Eingabe filtert die Liste im Browser. `Postfaecher` liest dafür `GET /users?$select=displayName,mail&$top=999`
+samt Folgeseiten (`@odata.nextLink`, nur von `graph.microsoft.com`), behält nur gültige Adressen (klein, ohne Duplikate,
+sortiert), höchstens 5000 (`MAX_ADRESSEN`). Abgefragt wird nur bei vollständigen Zugangsdaten, auf dem Tab nur, wenn der
+Stand fehlt oder älter als ein Tag ist, und über „Liste aktualisieren“. Ohne `User.ReadBasic.All` steht der Fehler unter
+dem Feld, die Eingabe bleibt frei. Die Liste schränkt nichts ein: Senden darf die App nur als die Postfächer, die die
+Exchange-Rolle erlaubt.
 
 ## E-Mail-Versand über Graph
 
@@ -183,6 +194,7 @@ täglicher Cron `hbaes_entra_graphmail_aufraeumen`).
 | `hbaes_entra_graphmail_uebernahme_sperre` | Option (Autoload aus) | Beginn einer laufenden Übernahme |
 | Token-Transient (`GraphClient::token_schluessel()`) | Transient | Graph-Zugriffstoken |
 | `hbaes_entra_graphmail_secret_<md5(mandant\|client)>` | Transient (2 Tage, nach 1 Tag neu abgefragt) | Secrets der App (`name`, `hinweis`, `start`, `ende`), Fehlertext, Zeitpunkt |
+| `hbaes_entra_graphmail_postfaecher_<md5(mandant\|client)>` | Transient (2 Tage, nach 1 Tag neu abgefragt) | Adressen des Mandanten (`mail`, `name`), `vollstaendig`, Fehlertext, Zeitpunkt |
 | `hbaes_entra_graphmail_secret_erinnert` | Option (Autoload aus) | Datum der letzten Erinnerungsmail, nur nach erfolgreichem Versand |
 | `hbaes_entra_graphmail_testmail_<user_id>` | Transient (60 s) | Ergebnis der Testmail |
 | `hbaes_entra_graphmail_wiederholen` | Cron (einmalig) | Nächste fällige Wiederholung |
@@ -194,4 +206,4 @@ täglicher Cron `hbaes_entra_graphmail_aufraeumen`).
 |---|---|
 | Aktivierung | Tabelle anlegen, Übernahme, Option anlegen, Crons planen |
 | Deaktivierung | Crons entfernen, Daten bleiben |
-| Deinstallation | Crons, Token, Stand der Secrets, Tabelle und Optionen löschen |
+| Deinstallation | Crons, Token, Stand der Secrets, Adressliste, Tabelle und Optionen löschen |

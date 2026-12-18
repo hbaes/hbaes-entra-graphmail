@@ -5,7 +5,7 @@ Tags: microsoft-graph, exchange-online, wp-mail, smtp, mail-log
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,9 +50,9 @@ This plugin connects to Microsoft services. Connections are made from your serve
 
 **Microsoft Graph (graph.microsoft.com)**
 
-* Purpose: sending e-mail and reading the expiry date of the client secret. Large attachments are uploaded to the upload address returned by Microsoft Graph.
-* Data sent: the access token and the complete message (sender mailbox, recipients, subject, content, attachments). For the expiry date only the access token and the client ID.
-* When: whenever WordPress sends e-mail. The expiry date is requested once a day, when the *Entra ID* tab is opened with outdated data and when you click *Check now*.
+* Purpose: sending e-mail, reading the expiry date of the client secret and, optionally, the e-mail addresses of the tenant for the sender mailbox field. Large attachments are uploaded to the upload address returned by Microsoft Graph.
+* Data sent: the access token and the complete message (sender mailbox, recipients, subject, content, attachments). For the expiry date only the access token and the client ID, for the address list only the access token (display names and e-mail addresses are received and cached for one day).
+* When: whenever WordPress sends e-mail. The expiry date is requested once a day, when the *Entra ID* tab is opened with outdated data and when you click *Check now*. The address list is requested when the *E-mail* tab is opened with data older than one day and when you click *Refresh list*.
 
 Microsoft terms of use: https://www.microsoft.com/legal/terms-of-use
 Microsoft privacy statement: https://privacy.microsoft.com/privacystatement
@@ -65,7 +65,8 @@ If you enable the SMTP fallback, e-mail that Graph does not deliver is sent to t
 2. Create an app registration in the Microsoft Entra admin center with a client secret and enter tenant ID, client ID and secret on the *Entra ID* tab. Skip this if Sync for Microsoft Entra ID is active and configured.
 3. Grant `Mail.Send` (and `Mail.ReadWrite` for attachments over 3 MB) with RBAC for Applications in Exchange Online, scoped to the sender mailbox only, not as an Entra ID permission.
 4. Optional: grant `Application.Read.All` as an application permission in Microsoft Entra ID so that the plugin can read the expiry date of the client secret. Otherwise enter the date by hand.
-5. Enter the sender mailbox on the *E-mail* tab, enable sending, save and send a test mail.
+5. Optional: grant `User.ReadBasic.All` as an application permission so that the sender mailbox field offers all e-mail addresses of the tenant as a filterable list. Otherwise enter the address by hand.
+6. Enter the sender mailbox on the *E-mail* tab, enable sending, save and send a test mail.
 
 == Frequently Asked Questions ==
 
@@ -90,6 +91,9 @@ Yes. The *Entra ID* tab shows the expiry date, read from Microsoft Entra ID (nee
 5. Credentials of the app registration and expiry of the client secret.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: enter the sender mailbox by hand or pick it from a filterable list of all e-mail addresses of the tenant (optional, needs `User.ReadBasic.All`).
 
 = 1.1.1 =
 * Renamed to Graph Mail for Microsoft Entra (previously Graph Mail for Microsoft Entra ID).

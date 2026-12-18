@@ -1,6 +1,6 @@
 # Schnittstellen (API-Spezifikation)
 
-Alle Schnittstellen des Plugins „Graph Mail for Microsoft Entra“. Stand: Version 1.1.1. Das Datenbankschema steht in
+Alle Schnittstellen des Plugins „Graph Mail for Microsoft Entra“. Stand: Version 1.2.0. Das Datenbankschema steht in
 [architecture.md](architecture.md). Keine REST-Routen, keine AJAX-Endpunkte, nichts im Frontend.
 
 ## Seite im Backend
@@ -11,7 +11,7 @@ Statusübersicht. Formulare schicken `_tab` mit, `Einstellungen::bereinigen()` �
 | Tab | Inhalt |
 |---|---|
 | `verbindung` | „Entra ID“: Mandanten-ID, Client-ID, Client-Secret mit Ablauf (Entra ID bzw. Datum von Hand, weitere Secrets der App, „Jetzt prüfen“), Erinnerung per E-Mail, Herkunft der verwendeten Zugangsdaten. Standard-Tab, solange die Zugangsdaten unvollständig sind |
-| `mail` | Versand an/aus, Absenderpostfach, Gesendete Elemente, Immer CC/BCC, Wiederholung, SMTP, Testmails. Sonst der Standard-Tab |
+| `mail` | Versand an/aus, Absenderpostfach (frei oder aus der Liste der Adressen des Mandanten), Gesendete Elemente, Immer CC/BCC, Wiederholung, SMTP, Testmails. Sonst der Standard-Tab |
 | `protokoll` | Die letzten 50 Mails |
 | `nichtzugestellt` | Gespeicherte Mails: *Ansehen* (Popup), *Erneut senden*, *Verwerfen* |
 | `ueber` | Version, Autor, Voraussetzungen, Lizenz, Funktionen |
@@ -48,6 +48,11 @@ Ergebnis wird 60 s im Transient `hbaes_entra_graphmail_testmail_<user_id>` gehal
 
 GET mit `_wpnonce` (Link „Jetzt prüfen“ auf dem Tab *Entra ID*). Rechteprüfung (`manage_options`, sonst 403),
 `check_admin_referer()`, dann `SecretAblauf::aktualisieren()` und Redirect auf den Tab `verbindung`.
+
+### `hbaes_entra_graphmail_postfaecher`
+
+GET mit `_wpnonce` (Link „Liste aktualisieren“ unter dem Absenderpostfach auf dem Tab *E-Mail*). Rechteprüfung
+(`manage_options`, sonst 403), `check_admin_referer()`, dann `Postfaecher::aktualisieren()` und Redirect auf den Tab `mail`.
 
 ## WP-CLI
 
@@ -129,6 +134,8 @@ Zugriff über `\Hbaes\EntraGraphmail\Plugin::instanz()`:
 | `->einstellungen->mandant_id()` / `->client_id()` / `->client_secret()` / `->vollstaendig()` | `string` / `bool` | Verwendete Zugangsdaten |
 | `->secretablauf->ablauf( bool $abrufen = true )` / `->stand( bool $abrufen = true )` / `->aktualisieren()` / `->zuruecksetzen()` | `?array` / `?array` / `array` / `void` | Ablauf des verwendeten Secrets (`ende`, `tage`, `quelle` `graph` bzw. `manuell`, `name`), gespeicherter Stand, neu abfragen, verwerfen |
 | `->secretablauf->zustaendig()` / `->erinnern()` / `->empfaenger( int $tage )` | `bool` / `string[]` / `string[]` | Ob dieses Plugin warnt und erinnert (eigene Zugangsdaten) / Erinnerungsmail senden (Empfänger zurück) / Empfänger |
+| `->postfaecher->stand( bool $abrufen = true )` / `->aktualisieren()` / `->zuruecksetzen()` | `?array` / `array` / `void` | Adressen des Mandanten für das Absenderpostfach (`adressen` mit `mail` und `name`, `vollstaendig`, `fehler`, `zeit`), neu abfragen, verwerfen |
+| `->graph->postfaecher_abrufen( int $hoechstens )` | `array` | `adressen` (`mail`, `name`, nach Adresse sortiert), `vollstaendig`. Wirft `GraphFehler` |
 | `->graph->secrets_abrufen()` | `array[]` | Secrets der App (`name`, `hinweis`, `start`, `ende`), nach Ablauf sortiert. Wirft `GraphFehler` |
 | `->mailprotokoll->zusammenfassung( mixed $vorher, int $von, int $bis )` | `array` | Gesendete (Anzahl) und gescheiterte Mails eines Zeitraums, ohne Auslöser `bericht` |
 | `->mailversand->ausloeser_setzen( mixed $ausloeser = '' )` | `void` | Auslöser der folgenden Mails im Protokoll |
@@ -161,12 +168,14 @@ Token per Client-Credentials-Flow (`scope=https://graph.microsoft.com/.default`)
 | Upload-Session | `POST …/messages/{id}/attachments/createUploadSession` mit `AttachmentItem` (`attachmentType`, `name`, `size`, `contentType`, `isInline`, `contentId`), dann `PUT {uploadUrl}` je Teil mit `Content-Range`, ohne `Authorization` |
 | Entwurf senden / löschen | `POST …/messages/{id}/send` (202) bzw. `DELETE …/messages/{id}` bei Fehlern |
 | Secrets der eigenen App (Ablauf) | `GET /v1.0/applications(appId='{client_id}')?$select=passwordCredentials` (nur Metadaten) |
+| Adressen für das Absenderpostfach | `GET /v1.0/users?$select=displayName,mail&$top=999`, Folgeseiten über `@odata.nextLink` |
 
 | Berechtigung | Wann |
 |---|---|
 | `Mail.Send` | immer. Nicht in Entra ID erteilen (gilt dort für jedes Postfach), sondern per RBAC for Applications als Exchange-Rolle `Application Mail.Send` nur für das Absenderpostfach (Management Scope). Entra ID und Exchange addieren ihre Rechte |
 | `Mail.ReadWrite` | nur für Anhänge über 3 MB (Entwurf und Upload-Session). Ebenso nur als Exchange-Rolle `Application Mail.ReadWrite` mit demselben Scope, nicht in Entra ID. Fehlt sie, scheitern nur diese Mails. Befehle im README (Installation, Schritt 3) |
 | `Application.Read.All` | optional, für das Ablaufdatum des Client-Secrets. Anwendungsberechtigung in Entra ID, liest Metadaten aller App-Registrierungen. Ohne sie: Datum von Hand |
+| `User.ReadBasic.All` | optional, für die Auswahlliste des Absenderpostfachs. Anwendungsberechtigung in Entra ID, liest Name und Adresse aller Benutzer. Ohne sie: Adresse von Hand |
 
 ## Fehlermeldungen
 
@@ -175,6 +184,7 @@ Token per Client-Credentials-Flow (`scope=https://graph.microsoft.com/.default`)
 | `Graph-Fehler 403: … Mail.Send …` (Mail-Protokoll, Status `fehler`) | `Mail.Send` fehlt, keine Administratorzustimmung, oder eine Exchange-Zugriffsrichtlinie erlaubt das Postfach nicht |
 | `Graph-Fehler 403: … Mail.ReadWrite …` (Mail-Protokoll, Verfahren `upload`) | Anhänge über 3 MB ohne `Mail.ReadWrite` bzw. ohne Freigabe für das Postfach. Der Entwurf wird gelöscht |
 | `Graph-Fehler 403: … Application.Read.All …` (Tab *Entra ID*) | Ablaufdatum nicht lesbar. Berechtigung erteilen oder Datum von Hand eintragen |
+| `Graph-Fehler 403: … User.ReadBasic.All …` (Tab *E-Mail*, unter dem Absenderpostfach) | Keine Auswahlliste. Berechtigung erteilen oder die Adresse von Hand eintragen |
 | `Graph-Fehler 404: …` (Mail-Protokoll) | Absenderpostfach gibt es nicht bzw. es hat keine Exchange-Online-Lizenz |
 | `Anhänge sind größer als 150 MB (Grenze von Exchange Online).` (Mail-Protokoll) | Anhänge zu groß, die Mail wird nicht gesendet |
 | `Vor dem Versand: …` (Mail-Protokoll) | `wp_mail()` scheiterte vor Graph, z. B. an einer ungültigen Adresse |

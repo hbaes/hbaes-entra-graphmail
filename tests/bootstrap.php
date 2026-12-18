@@ -60,6 +60,7 @@ $GLOBALS['az_fehler']    = array();  // Regulärer Ausdruck => HTTP-Status für 
 $GLOBALS['az_entwuerfe'] = array();  // Entwürfe im Mock-Postfach (Upload-Session): id => postfach, nachricht, anhaenge, gesendet, geloescht.
 $GLOBALS['az_uploads']   = array();  // Upload-Sessions: URL => array( entwurf, name, size, empfangen, teile, token ).
 $GLOBALS['az_secrets']   = array();  // Secrets der App-Registrierung wie von Graph (passwordCredentials).
+$GLOBALS['az_benutzer']  = array();  // Benutzer des Mandanten wie von Graph (displayName, mail), je Seite 3 (GET /users).
 $GLOBALS['az_token']     = array();  // Zuletzt an den Token-Endpunkt geschickte Daten samt URL.
 
 // Vor Wiederholungen nie wirklich warten, nur merken.
@@ -161,6 +162,15 @@ add_filter(
 		}
 		if ( str_contains( $url, '/applications(appId=' ) ) {
 			return $antwort( 200, array( 'passwordCredentials' => $GLOBALS['az_secrets'] ) );
+		}
+		// Benutzerliste in Seiten zu 3 mit @odata.nextLink ($skiptoken = Beginn der nächsten Seite).
+		if ( preg_match( '#/v1\.0/users\?#', $url ) ) {
+			$beginn = preg_match( '/[?&]\$skiptoken=(\d+)/', $url, $t ) ? (int) $t[1] : 0;
+			$seite  = array( 'value' => array_slice( $GLOBALS['az_benutzer'], $beginn, 3 ) );
+			if ( $beginn + 3 < count( $GLOBALS['az_benutzer'] ) ) {
+				$seite['@odata.nextLink'] = 'https://graph.microsoft.com/v1.0/users?$select=displayName,mail&$top=999&$skiptoken=' . ( $beginn + 3 );
+			}
+			return $antwort( 200, $seite );
 		}
 		if ( preg_match( '#/v1\.0/users/([^/?]+)/sendMail$#', $url, $treffer ) ) {
 			$GLOBALS['az_mails'][] = array(
