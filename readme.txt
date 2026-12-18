@@ -1,10 +1,11 @@
-=== Graph Mail for Microsoft Entra ID ===
+=== Graph Mail for Microsoft Entra ===
 Contributors: hbaes
+Donate link: https://ko-fi.com/hbaes71900
 Tags: microsoft-graph, exchange-online, wp-mail, smtp, mail-log
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +13,7 @@ Sends all WordPress e-mail through Microsoft Graph (Exchange Online), with mail 
 
 == Description ==
 
-Graph Mail for Microsoft Entra ID replaces the mail transport of WordPress: every `wp_mail()` message, including those of other plugins, is sent through Microsoft Graph from one Exchange Online mailbox.
+Graph Mail for Microsoft Entra replaces the mail transport of WordPress: every `wp_mail()` message, including those of other plugins, is sent through Microsoft Graph from one Exchange Online mailbox.
 
 * All `wp_mail()` messages go out through Graph from one Exchange Online mailbox, including CC, BCC, HTML and attachments up to 150 MB.
 * Mail log for every message (recipients, subject, attachments, duration, error, never the content).
@@ -29,6 +30,13 @@ Graph Mail for Microsoft Entra ID replaces the mail transport of WordPress: ever
 = Languages =
 
 The source language of the plugin is German. English translations (en_US, en_GB) are included.
+
+= Support the development =
+
+If the plugin is useful to you, you can support its development with a coffee:
+
+* Ko-fi: https://ko-fi.com/hbaes71900
+* Buy Me a Coffee: https://buymeacoffee.com/hbaes
 
 == External services ==
 
@@ -82,6 +90,10 @@ Yes. The *Entra ID* tab shows the expiry date, read from Microsoft Entra ID (nee
 5. Credentials of the app registration and expiry of the client secret.
 
 == Changelog ==
+
+= 1.1.1 =
+* Renamed to Graph Mail for Microsoft Entra (previously Graph Mail for Microsoft Entra ID).
+* Donate links.
 
 = 1.1.0 =
 * The *Connection* tab is now called *Entra ID* and comes first.

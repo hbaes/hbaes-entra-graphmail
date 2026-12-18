@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "POT-Creation-Date: 2026-12-17T11:51:45+00:00\n"
-"Project-Id-Version: Graph Mail for Microsoft Entra ID 1.1.0\n"
+"Project-Id-Version: Graph Mail for Microsoft Entra 1.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hbaes-entra-graphmail\n"
 "X-Domain: hbaes-entra-graphmail\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -19,7 +19,7 @@ msgstr ""
 #: src/Admin/Einstellungsseite.php:162
 #: src/Admin/Einstellungsseite.php:163
 #: src/Admin/Einstellungsseite.php:210
-msgid "Graph Mail for Microsoft Entra ID"
+msgid "Graph Mail for Microsoft Entra"
 msgstr ""
 
 #. Description of the plugin
@@ -584,11 +584,11 @@ msgstr ""
 #. translators: %s: Version
 #: src/Admin/Hinweise.php:70
 #, php-format
-msgid "Graph Mail for Microsoft Entra ID wartet: Die aktive Version von Sync for Microsoft Entra ID verschickt Mails noch selbst. Bitte auf Version %s aktualisieren, danach werden Einstellungen und Mail-Protokoll übernommen."
+msgid "Graph Mail for Microsoft Entra wartet: Die aktive Version von Sync for Microsoft Entra ID verschickt Mails noch selbst. Bitte auf Version %s aktualisieren, danach werden Einstellungen und Mail-Protokoll übernommen."
 msgstr ""
 
 #: src/Admin/Hinweise.php:73
-msgid "Graph Mail for Microsoft Entra ID: Der Versand über Microsoft Graph ist eingeschaltet, aber Zugangsdaten oder Absenderpostfach fehlen. WordPress verschickt Mails deshalb über den Server."
+msgid "Graph Mail for Microsoft Entra: Der Versand über Microsoft Graph ist eingeschaltet, aber Zugangsdaten oder Absenderpostfach fehlen. WordPress verschickt Mails deshalb über den Server."
 msgstr ""
 
 #: src/Admin/NichtZugestellt.php:110
@@ -778,11 +778,11 @@ msgid "Optional: Ist das Schwester-Plugin aktiv, werden ohne eigene Angaben dess
 msgstr ""
 
 #: src/Admin/Ueber.php:69
-msgid "Über Graph Mail for Microsoft Entra ID"
+msgid "Über Graph Mail for Microsoft Entra"
 msgstr ""
 
 #: src/Admin/Ueber.php:71
-msgid "Graph Mail for Microsoft Entra ID verschickt alle Mails von WordPress über Microsoft Graph statt über den Server. Es läuft eigenständig oder zusammen mit Sync for Microsoft Entra ID."
+msgid "Graph Mail for Microsoft Entra verschickt alle Mails von WordPress über Microsoft Graph statt über den Server. Es läuft eigenständig oder zusammen mit Sync for Microsoft Entra ID."
 msgstr ""
 
 #: src/Admin/Ueber.php:76
@@ -851,7 +851,7 @@ msgid "Ungültige Empfängeradresse."
 msgstr ""
 
 #: src/Mailversand.php:777
-msgid "Graph Mail for Microsoft Entra ID: Testmail"
+msgid "Graph Mail for Microsoft Entra: Testmail"
 msgstr ""
 
 #. translators: 1: Website-Name, 2: Absenderpostfach
@@ -869,7 +869,7 @@ msgid "SMTP ist nicht eingeschaltet oder Server bzw. Absender fehlen."
 msgstr ""
 
 #: src/Mailversand.php:807
-msgid "Graph Mail for Microsoft Entra ID: SMTP-Testmail"
+msgid "Graph Mail for Microsoft Entra: SMTP-Testmail"
 msgstr ""
 
 #. translators: 1: Website-Name, 2: SMTP-Server, 3: Absender
@@ -884,24 +884,24 @@ msgstr ""
 
 #: src/SecretAblauf.php:275
 #, php-format
-msgid "[%s] Graph Mail for Microsoft Entra ID: Das Client-Secret ist abgelaufen"
+msgid "[%s] Graph Mail for Microsoft Entra: Das Client-Secret ist abgelaufen"
 msgstr ""
 
 #: src/SecretAblauf.php:277
 #, php-format
-msgid "[%1$s] Graph Mail for Microsoft Entra ID: Das Client-Secret läuft in %2$d Tag ab"
-msgid_plural "[%1$s] Graph Mail for Microsoft Entra ID: Das Client-Secret läuft in %2$d Tagen ab"
+msgid "[%1$s] Graph Mail for Microsoft Entra: Das Client-Secret läuft in %2$d Tag ab"
+msgid_plural "[%1$s] Graph Mail for Microsoft Entra: Das Client-Secret läuft in %2$d Tagen ab"
 msgstr[0] ""
 msgstr[1] ""
 
 #: src/SecretAblauf.php:281
 #, php-format
-msgid "Das Client-Secret der App-Registrierung, mit der Graph Mail for Microsoft Entra ID auf „%1$s“ (%2$s) Mails verschickt, ist am %3$s abgelaufen. Über Microsoft Graph gehen keine Mails mehr, nur noch per SMTP, wenn der Ausweichweg eingerichtet ist."
+msgid "Das Client-Secret der App-Registrierung, mit der Graph Mail for Microsoft Entra auf „%1$s“ (%2$s) Mails verschickt, ist am %3$s abgelaufen. Über Microsoft Graph gehen keine Mails mehr, nur noch per SMTP, wenn der Ausweichweg eingerichtet ist."
 msgstr ""
 
 #: src/SecretAblauf.php:283
 #, php-format
-msgid "Das Client-Secret der App-Registrierung, mit der Graph Mail for Microsoft Entra ID auf „%1$s“ (%2$s) Mails verschickt, läuft am %3$s ab. Danach gehen über Microsoft Graph keine Mails mehr, nur noch per SMTP, wenn der Ausweichweg eingerichtet ist."
+msgid "Das Client-Secret der App-Registrierung, mit der Graph Mail for Microsoft Entra auf „%1$s“ (%2$s) Mails verschickt, läuft am %3$s ab. Danach gehen über Microsoft Graph keine Mails mehr, nur noch per SMTP, wenn der Ausweichweg eingerichtet ist."
 msgstr ""
 
 #. translators: %s: Beschreibung des Secrets in Entra ID
@@ -936,13 +936,13 @@ msgstr ""
 
 #: src/SecretAblauf.php:320
 #, php-format
-msgid "Graph Mail for Microsoft Entra ID: Das Client-Secret ist am %s abgelaufen. Über Microsoft Graph gehen keine Mails mehr."
+msgid "Graph Mail for Microsoft Entra: Das Client-Secret ist am %s abgelaufen. Über Microsoft Graph gehen keine Mails mehr."
 msgstr ""
 
 #: src/SecretAblauf.php:322
 #, php-format
-msgid "Graph Mail for Microsoft Entra ID: Das Client-Secret läuft am %1$s ab (in %2$d Tag)."
-msgid_plural "Graph Mail for Microsoft Entra ID: Das Client-Secret läuft am %1$s ab (in %2$d Tagen)."
+msgid "Graph Mail for Microsoft Entra: Das Client-Secret läuft am %1$s ab (in %2$d Tag)."
+msgid_plural "Graph Mail for Microsoft Entra: Das Client-Secret läuft am %1$s ab (in %2$d Tagen)."
 msgstr[0] ""
 msgstr[1] ""
 

@@ -208,7 +208,7 @@ az_pruefen( ! $ok && $zeile && MailProtokoll::FEHLER === $zeile->status && 'Ung�
 // Testmail.
 $GLOBALS['az_mails'] = array();
 $ergebnis            = $versand->testmail( $an );
-az_pruefen( true === $ergebnis && 'Graph Mail for Microsoft Entra ID: Testmail' === ( $GLOBALS['az_mails'][0]['daten']['message']['subject'] ?? '' ), 'Testmail über Graph' );
+az_pruefen( true === $ergebnis && 'Graph Mail for Microsoft Entra: Testmail' === ( $GLOBALS['az_mails'][0]['daten']['message']['subject'] ?? '' ), 'Testmail über Graph' );
 az_pruefen( 'test' === ( az_mailprotokoll()->ausloeser ?? '' ), 'Mail-Protokoll: Testmail mit Auslöser test' );
 az_pruefen( true !== $versand->testmail( 'keine-adresse' ), 'Testmail an ungültige Adresse abgelehnt' );
 

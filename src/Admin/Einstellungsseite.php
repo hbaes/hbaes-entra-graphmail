@@ -1,6 +1,6 @@
 <?php
 /**
- * Einstellungsseite unter Einstellungen → Graph Mail for Microsoft Entra ID.
+ * Einstellungsseite unter Einstellungen → Graph Mail for Microsoft Entra.
  *
  * @package HbaesEntraGraphmail
  */
@@ -159,8 +159,8 @@ final class Einstellungsseite {
 	 */
 	public function menue(): void {
 		add_options_page(
-			__( 'Graph Mail for Microsoft Entra ID', 'hbaes-entra-graphmail' ),
-			__( 'Graph Mail for Microsoft Entra ID', 'hbaes-entra-graphmail' ),
+			__( 'Graph Mail for Microsoft Entra', 'hbaes-entra-graphmail' ),
+			__( 'Graph Mail for Microsoft Entra', 'hbaes-entra-graphmail' ),
 			'manage_options',
 			self::SEITE,
 			array( $this, 'anzeigen' )
@@ -207,7 +207,7 @@ final class Einstellungsseite {
 		}
 		?>
 		<div class="wrap hbaes-entra-graphmail-seite">
-			<h1><?php esc_html_e( 'Graph Mail for Microsoft Entra ID', 'hbaes-entra-graphmail' ); ?></h1>
+			<h1><?php esc_html_e( 'Graph Mail for Microsoft Entra', 'hbaes-entra-graphmail' ); ?></h1>
 			<?php $this->status_anzeigen(); ?>
 
 			<nav class="nav-tab-wrapper">

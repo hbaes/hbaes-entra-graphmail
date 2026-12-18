@@ -1,11 +1,11 @@
 # Schnittstellen (API-Spezifikation)
 
-Alle Schnittstellen des Plugins „Graph Mail for Microsoft Entra ID“. Stand: Version 1.1.0. Das Datenbankschema steht in
+Alle Schnittstellen des Plugins „Graph Mail for Microsoft Entra“. Stand: Version 1.1.1. Das Datenbankschema steht in
 [architecture.md](architecture.md). Keine REST-Routen, keine AJAX-Endpunkte, nichts im Frontend.
 
 ## Seite im Backend
 
-*Einstellungen → Graph Mail for Microsoft Entra ID* (`options-general.php?page=hbaes-entra-graphmail&tab=<tab>`, `manage_options`) mit
+*Einstellungen → Graph Mail for Microsoft Entra* (`options-general.php?page=hbaes-entra-graphmail&tab=<tab>`, `manage_options`) mit
 Statusübersicht. Formulare schicken `_tab` mit, `Einstellungen::bereinigen()` übernimmt nur die Felder dieses Tabs.
 
 | Tab | Inhalt |

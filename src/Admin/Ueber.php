@@ -1,6 +1,6 @@
 <?php
 /**
- * Abschnitt „Über Graph Mail for Microsoft Entra ID“ (Tab Über).
+ * Abschnitt „Über Graph Mail for Microsoft Entra“ (Tab Über).
  *
  * @package HbaesEntraGraphmail
  */
@@ -66,9 +66,9 @@ final class Ueber {
 		$kopf = self::kopf();
 		?>
 		<div class="hbaes-entra-graphmail-karte hbaes-entra-graphmail-ueber" id="hbaes-entra-graphmail-ueber">
-			<h2><?php esc_html_e( 'Über Graph Mail for Microsoft Entra ID', 'hbaes-entra-graphmail' ); ?></h2>
+			<h2><?php esc_html_e( 'Über Graph Mail for Microsoft Entra', 'hbaes-entra-graphmail' ); ?></h2>
 			<p>
-				<?php esc_html_e( 'Graph Mail for Microsoft Entra ID verschickt alle Mails von WordPress über Microsoft Graph statt über den Server. Es läuft eigenständig oder zusammen mit Sync for Microsoft Entra ID.', 'hbaes-entra-graphmail' ); ?>
+				<?php esc_html_e( 'Graph Mail for Microsoft Entra verschickt alle Mails von WordPress über Microsoft Graph statt über den Server. Es läuft eigenständig oder zusammen mit Sync for Microsoft Entra ID.', 'hbaes-entra-graphmail' ); ?>
 			</p>
 			<table class="widefat striped hbaes-entra-graphmail-ueber-daten" role="presentation">
 				<tbody>

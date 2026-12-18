@@ -67,10 +67,10 @@ final class Hinweise {
 	public function text(): string {
 		if ( Plugin::entrasync_sendet() ) {
 			/* translators: %s: Version */
-			return sprintf( __( 'Graph Mail for Microsoft Entra ID wartet: Die aktive Version von Sync for Microsoft Entra ID verschickt Mails noch selbst. Bitte auf Version %s aktualisieren, danach werden Einstellungen und Mail-Protokoll übernommen.', 'hbaes-entra-graphmail' ), Plugin::ENTRASYNC_OHNE_MAIL );
+			return sprintf( __( 'Graph Mail for Microsoft Entra wartet: Die aktive Version von Sync for Microsoft Entra ID verschickt Mails noch selbst. Bitte auf Version %s aktualisieren, danach werden Einstellungen und Mail-Protokoll übernommen.', 'hbaes-entra-graphmail' ), Plugin::ENTRASYNC_OHNE_MAIL );
 		}
 		if ( $this->einstellungen->wert( 'mail_aktiv' ) && ! $this->mailversand->aktiv() ) {
-			return __( 'Graph Mail for Microsoft Entra ID: Der Versand über Microsoft Graph ist eingeschaltet, aber Zugangsdaten oder Absenderpostfach fehlen. WordPress verschickt Mails deshalb über den Server.', 'hbaes-entra-graphmail' );
+			return __( 'Graph Mail for Microsoft Entra: Der Versand über Microsoft Graph ist eingeschaltet, aber Zugangsdaten oder Absenderpostfach fehlen. WordPress verschickt Mails deshalb über den Server.', 'hbaes-entra-graphmail' );
 		}
 		return '';
 	}

@@ -1,6 +1,6 @@
 # Roadmap
 
-Alle Aufgaben des Plugins „Graph Mail for Microsoft Entra ID“. Stand: Version 1.1.0. Die Vorgeschichte (1.3.0 bis 2.0.0) steht in der
+Alle Aufgaben des Plugins „Graph Mail for Microsoft Entra“. Stand: Version 1.1.1. Die Vorgeschichte (1.3.0 bis 2.0.0) steht in der
 Roadmap von `hbaes-entrasync`.
 
 ## Erledigt
@@ -20,6 +20,12 @@ Roadmap von `hbaes-entrasync`.
 - [x] Tab *Verbindung* in *Entra ID* umbenannt und an die erste Stelle gesetzt
 - [x] Ablauf des Client-Secrets: Anzeige aus Entra ID, Datum von Hand, „Jetzt prüfen“, Warnung, Erinnerungsmail, WP-CLI `status`
 - [x] Tests (`test_secret.php`)
+
+### 1.1.1 – Neuer Name
+
+- [x] Umbenannt in „Graph Mail for Microsoft Entra“ (Slug und Textdomain unverändert)
+- [x] Links zum Unterstützen (Ko-fi, Buy Me a Coffee) in `README.md` und `readme.txt`
+- [x] Prompts in `docs/prompts.md`
 
 ## Offen
 

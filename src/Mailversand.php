@@ -774,7 +774,7 @@ final class Mailversand {
 		$this->ausloeser = 'test';
 		$ok              = wp_mail(
 			$an,
-			__( 'Graph Mail for Microsoft Entra ID: Testmail', 'hbaes-entra-graphmail' ),
+			__( 'Graph Mail for Microsoft Entra: Testmail', 'hbaes-entra-graphmail' ),
 			sprintf(
 				/* translators: 1: Website-Name, 2: Absenderpostfach */
 				__( 'Diese Testmail von %1$s wurde über Microsoft Graph als %2$s gesendet.', 'hbaes-entra-graphmail' ),
@@ -804,7 +804,7 @@ final class Mailversand {
 			return __( 'Ungültige Empfängeradresse.', 'hbaes-entra-graphmail' );
 		}
 		$name     = wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES );
-		$betreff  = __( 'Graph Mail for Microsoft Entra ID: SMTP-Testmail', 'hbaes-entra-graphmail' );
+		$betreff  = __( 'Graph Mail for Microsoft Entra: SMTP-Testmail', 'hbaes-entra-graphmail' );
 		$daten    = array(
 			'nachricht' => array(
 				'subject'      => $betreff,

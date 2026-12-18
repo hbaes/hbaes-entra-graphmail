@@ -272,15 +272,15 @@ final class SecretAblauf {
 		$abgelaufen = $ablauf['ende'] <= time();
 		$betreff    = $abgelaufen
 			/* translators: %s: Name der Site */
-			? sprintf( __( '[%s] Graph Mail for Microsoft Entra ID: Das Client-Secret ist abgelaufen', 'hbaes-entra-graphmail' ), $seite )
+			? sprintf( __( '[%s] Graph Mail for Microsoft Entra: Das Client-Secret ist abgelaufen', 'hbaes-entra-graphmail' ), $seite )
 			/* translators: 1: Name der Site, 2: Anzahl Tage */
-			: sprintf( _n( '[%1$s] Graph Mail for Microsoft Entra ID: Das Client-Secret läuft in %2$d Tag ab', '[%1$s] Graph Mail for Microsoft Entra ID: Das Client-Secret läuft in %2$d Tagen ab', $ablauf['tage'], 'hbaes-entra-graphmail' ), $seite, $ablauf['tage'] );
+			: sprintf( _n( '[%1$s] Graph Mail for Microsoft Entra: Das Client-Secret läuft in %2$d Tag ab', '[%1$s] Graph Mail for Microsoft Entra: Das Client-Secret läuft in %2$d Tagen ab', $ablauf['tage'], 'hbaes-entra-graphmail' ), $seite, $ablauf['tage'] );
 		$zeilen = array(
 			$abgelaufen
 				/* translators: 1: Name der Site, 2: Adresse der Site, 3: Datum */
-				? sprintf( __( 'Das Client-Secret der App-Registrierung, mit der Graph Mail for Microsoft Entra ID auf „%1$s“ (%2$s) Mails verschickt, ist am %3$s abgelaufen. Über Microsoft Graph gehen keine Mails mehr, nur noch per SMTP, wenn der Ausweichweg eingerichtet ist.', 'hbaes-entra-graphmail' ), $seite, home_url( '/' ), $datum )
+				? sprintf( __( 'Das Client-Secret der App-Registrierung, mit der Graph Mail for Microsoft Entra auf „%1$s“ (%2$s) Mails verschickt, ist am %3$s abgelaufen. Über Microsoft Graph gehen keine Mails mehr, nur noch per SMTP, wenn der Ausweichweg eingerichtet ist.', 'hbaes-entra-graphmail' ), $seite, home_url( '/' ), $datum )
 				/* translators: 1: Name der Site, 2: Adresse der Site, 3: Datum */
-				: sprintf( __( 'Das Client-Secret der App-Registrierung, mit der Graph Mail for Microsoft Entra ID auf „%1$s“ (%2$s) Mails verschickt, läuft am %3$s ab. Danach gehen über Microsoft Graph keine Mails mehr, nur noch per SMTP, wenn der Ausweichweg eingerichtet ist.', 'hbaes-entra-graphmail' ), $seite, home_url( '/' ), $datum ),
+				: sprintf( __( 'Das Client-Secret der App-Registrierung, mit der Graph Mail for Microsoft Entra auf „%1$s“ (%2$s) Mails verschickt, läuft am %3$s ab. Danach gehen über Microsoft Graph keine Mails mehr, nur noch per SMTP, wenn der Ausweichweg eingerichtet ist.', 'hbaes-entra-graphmail' ), $seite, home_url( '/' ), $datum ),
 		);
 		if ( '' !== $ablauf['name'] ) {
 			/* translators: %s: Beschreibung des Secrets in Entra ID */
@@ -317,9 +317,9 @@ final class SecretAblauf {
 		$datum = wp_date( (string) get_option( 'date_format' ), $ablauf['ende'] );
 		$text  = $ablauf['ende'] <= time()
 			/* translators: %s: Datum */
-			? sprintf( __( 'Graph Mail for Microsoft Entra ID: Das Client-Secret ist am %s abgelaufen. Über Microsoft Graph gehen keine Mails mehr.', 'hbaes-entra-graphmail' ), $datum )
+			? sprintf( __( 'Graph Mail for Microsoft Entra: Das Client-Secret ist am %s abgelaufen. Über Microsoft Graph gehen keine Mails mehr.', 'hbaes-entra-graphmail' ), $datum )
 			/* translators: 1: Datum, 2: Anzahl Tage */
-			: sprintf( _n( 'Graph Mail for Microsoft Entra ID: Das Client-Secret läuft am %1$s ab (in %2$d Tag).', 'Graph Mail for Microsoft Entra ID: Das Client-Secret läuft am %1$s ab (in %2$d Tagen).', $ablauf['tage'], 'hbaes-entra-graphmail' ), $datum, $ablauf['tage'] );
+			: sprintf( _n( 'Graph Mail for Microsoft Entra: Das Client-Secret läuft am %1$s ab (in %2$d Tag).', 'Graph Mail for Microsoft Entra: Das Client-Secret läuft am %1$s ab (in %2$d Tagen).', $ablauf['tage'], 'hbaes-entra-graphmail' ), $datum, $ablauf['tage'] );
 		printf(
 			'<div class="notice %1$s"><p>%2$s <a href="%3$s">%4$s</a></p></div>',
 			esc_attr( $ablauf['ende'] <= time() ? 'notice-error' : 'notice-warning' ),

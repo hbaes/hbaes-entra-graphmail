@@ -1,4 +1,4 @@
-# Graph Mail for Microsoft Entra ID
+# Graph Mail for Microsoft Entra
 
 Verschickt alle E-Mails von WordPress (`wp_mail()`) über Microsoft Graph aus einem Exchange-Online-Postfach statt über den
 Server, mit Mail-Protokoll, automatischer Wiederholung und SMTP als Ausweichweg. Läuft eigenständig oder zusammen mit
@@ -6,7 +6,7 @@ Server, mit Mail-Protokoll, automatischer Wiederholung und SMTP als Ausweichweg.
 
 | | |
 |---|---|
-| Version | 1.1.0 |
+| Version | 1.1.1 |
 | Schema-Version | 1 |
 | WordPress | ab 6.8 |
 | PHP | ab 8.2 mit OpenSSL |
@@ -15,6 +15,7 @@ Server, mit Mail-Protokoll, automatischer Wiederholung und SMTP als Ausweichweg.
 | Sprache | Deutsch, Englisch (`en_US`, `en_GB`) |
 | Dokumentation | [Architektur und DB-Schema](docs/architecture.md), [Schnittstellen](docs/api-spec.md), [Roadmap](docs/roadmap.md) |
 | Lizenz | [GPL-2.0-or-later](https://www.gnu.org/licenses/gpl-2.0.html) |
+| Unterstützen | [Ko-fi](https://ko-fi.com/hbaes71900), [Buy Me a Coffee](https://buymeacoffee.com/hbaes) |
 
 ## Funktionen
 
@@ -81,14 +82,14 @@ zugestellten Mails vor, verschlüsselt und höchstens 30 Tage.
 
    # Einmalig: Service Principal der App in Exchange anlegen.
    # AppId = Client-ID, ObjectId = Objekt-ID der Unternehmensanwendung (nicht der App-Registrierung).
-   New-ServicePrincipal -AppId <Client-ID> -ObjectId <Objekt-ID der Unternehmensanwendung> -DisplayName "Graph Mail for Microsoft Entra ID"
+   New-ServicePrincipal -AppId <Client-ID> -ObjectId <Objekt-ID der Unternehmensanwendung> -DisplayName "Graph Mail for Microsoft Entra"
 
    # Einmalig: Bereich, der nur das Absenderpostfach umfasst.
-   New-ManagementScope -Name "Graph Mail for Microsoft Entra ID Absender" -RecipientRestrictionFilter "PrimarySmtpAddress -eq 'absender@firma.de'"
+   New-ManagementScope -Name "Graph Mail for Microsoft Entra Absender" -RecipientRestrictionFilter "PrimarySmtpAddress -eq 'absender@firma.de'"
 
    # Rollen auf diesen Bereich beschränkt zuweisen.
-   New-ManagementRoleAssignment -App <Client-ID> -Role "Application Mail.Send"      -CustomResourceScope "Graph Mail for Microsoft Entra ID Absender"
-   New-ManagementRoleAssignment -App <Client-ID> -Role "Application Mail.ReadWrite" -CustomResourceScope "Graph Mail for Microsoft Entra ID Absender"
+   New-ManagementRoleAssignment -App <Client-ID> -Role "Application Mail.Send"      -CustomResourceScope "Graph Mail for Microsoft Entra Absender"
+   New-ManagementRoleAssignment -App <Client-ID> -Role "Application Mail.ReadWrite" -CustomResourceScope "Graph Mail for Microsoft Entra Absender"
 
    # Prüfen: beim Absenderpostfach InScope = True, bei jedem anderen Postfach False.
    Test-ServicePrincipalAuthorization -Identity <Client-ID> -Resource absender@firma.de
@@ -118,7 +119,7 @@ Die Konstanten `HBAES_ENTRASYNC_SCHLUESSEL` und `HBAES_ENTRASYNC_SMTP_PASSWORT` 
 
 ## Bedienung
 
-**Backend:** *Einstellungen → Graph Mail for Microsoft Entra ID* mit Statusübersicht und den Tabs *Entra ID*
+**Backend:** *Einstellungen → Graph Mail for Microsoft Entra* mit Statusübersicht und den Tabs *Entra ID*
 (Zugangsdaten, Ablauf des Client-Secrets, Erinnerung), *E-Mail* (Versand, Wiederholung, SMTP, Testmails), *Mail-Protokoll* (die letzten 50 Mails), *Nicht zugestellt* (ansehen, erneut
 senden, verwerfen) und *Über*. Zugriff nur mit `manage_options`.
 
@@ -154,7 +155,19 @@ studio wp eval-file wp-content\plugins\hbaes-entra-graphmail\tests\en_gb_erzeuge
 studio wp i18n make-mo wp-content\plugins\hbaes-entra-graphmail\languages
 ```
 
+## Unterstützen
+
+Wenn dir das Plugin nützt, kannst du die Weiterentwicklung mit einem Kaffee unterstützen:
+
+- [Ko-fi](https://ko-fi.com/hbaes71900)
+- [Buy Me a Coffee](https://buymeacoffee.com/hbaes)
+
 ## Changelog
+
+### 1.1.1
+
+- Neuer Name: *Graph Mail for Microsoft Entra* (vorher *Graph Mail for Microsoft Entra ID*), Slug und Textdomain bleiben.
+- Links zum Unterstützen (Ko-fi, Buy Me a Coffee), Prompts in `docs/prompts.md`.
 
 ### 1.1.0
 

@@ -1,7 +1,7 @@
 # Architektur
 
-Technische Übersicht über das Plugin „Graph Mail for Microsoft Entra ID“ mit dem vollständigen Datenbankschema.
-Stand: Version 1.1.0, Schema-Version 1. Die Schnittstellen stehen in [api-spec.md](api-spec.md).
+Technische Übersicht über das Plugin „Graph Mail for Microsoft Entra“ mit dem vollständigen Datenbankschema.
+Stand: Version 1.1.1, Schema-Version 1. Die Schnittstellen stehen in [api-spec.md](api-spec.md).
 
 ## Klassen
 
@@ -15,7 +15,7 @@ PSR-4 unter `src/`, Namespace `Hbaes\EntraGraphmail\`, eigener Autoloader in `sr
 | `GraphFehler` | `RuntimeException` für Anmelde-, Verbindungs- und API-Fehler, `wiederholen_nach()` |
 | `Uebernahme` | Einmalige Übernahme der Maildaten aus Sync for Microsoft Entra ID 1.x und 2.x |
 | `SecretAblauf` | Ablauf des Client-Secrets: Secrets der App über Graph, das verwendete erkannt am `hint` (erste drei Zeichen), sonst Datum von Hand. Warnung im Backend, Erinnerungsmail |
-| `Admin\Einstellungsseite` | *Einstellungen → Graph Mail for Microsoft Entra ID* mit Statusübersicht und Tabs |
+| `Admin\Einstellungsseite` | *Einstellungen → Graph Mail for Microsoft Entra* mit Statusübersicht und Tabs |
 | `Admin\Hinweise` | Hinweis, wenn der Versand eingeschaltet, aber unvollständig ist oder auf das Update von Sync for Microsoft Entra ID wartet |
 | `Admin\Ueber` | Tab *Über* |
 | `Cli` | WP-CLI-Befehl `graphmail` |

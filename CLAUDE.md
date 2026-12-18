@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Kontext
 
-Eigenes WordPress-Plugin „Graph Mail for Microsoft Entra ID“: verschickt `wp_mail()` über Microsoft Graph. Herausgelöst aus
+Eigenes WordPress-Plugin „Graph Mail for Microsoft Entra“: verschickt `wp_mail()` über Microsoft Graph. Herausgelöst aus
 `hbaes-entrasync` 2.0.0, eigenständig nutzbar (kein Members nötig). Allgemeine Studio-/WP-CLI- und Datenbankregeln stehen in
 der Root-`CLAUDE.md` → `AGENTS.md` → `STUDIO.md` sowie `.claude/rules/`.
 
