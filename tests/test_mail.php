@@ -116,6 +116,20 @@ az_pruefen( 'Text' === ( $m['body']['contentType'] ?? '' ) && ! isset( $m['reply
 az_pruefen( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) === ( $m['from']['emailAddress']['name'] ?? '' ), 'Name „WordPress“ wird zum Seitentitel' );
 az_pruefen( false === ( $mail['daten']['saveToSentItems'] ?? null ), 'Gesendete Elemente abgeschaltet' );
 
+// Der MIME-Typ ist unabhängig von der Groß- und Kleinschreibung.
+$GLOBALS['az_mails'] = array();
+wp_mail( $an, 'HTML', '<p>Hallo</p>', 'Content-Type: Text/HTML; charset=UTF-8' );
+$m = $GLOBALS['az_mails'][0]['daten']['message'] ?? array();
+az_pruefen( 'HTML' === ( $m['body']['contentType'] ?? '' ) && '<p>Hallo</p>' === ( $m['body']['content'] ?? '' ), 'Text/HTML bleibt HTML' );
+
+// Ein Filter kann den Zeichensatz direkt im Inhaltstyp angeben.
+$inhaltstyp          = static fn() => 'text/html; charset=UTF-8';
+add_filter( 'wp_mail_content_type', $inhaltstyp );
+$GLOBALS['az_mails'] = array();
+wp_mail( $an, 'HTML', '<p>Hallo</p>' );
+remove_filter( 'wp_mail_content_type', $inhaltstyp );
+az_pruefen( 'HTML' === ( $GLOBALS['az_mails'][0]['daten']['message']['body']['contentType'] ?? '' ), 'HTML mit Zeichensatz im Filter' );
+
 // Gesetztes Reply-To bleibt, der abweichende Absender ersetzt es nicht.
 $GLOBALS['az_mails'] = array();
 wp_mail( $an, 'Reply', 'Text', array( 'From: aztest_besucher@example.test', 'Reply-To: aztest_antwort@example.test' ) );
