@@ -284,10 +284,11 @@ final class Mailversand {
 			$name = wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES );
 		}
 
+		$medientyp = trim( explode( ';', (string) $mailer->ContentType, 2 )[0] );
 		$nachricht = array(
 			'subject'      => (string) $mailer->Subject,
 			'body'         => array(
-				'contentType' => 'text/html' === $mailer->ContentType ? 'HTML' : 'Text',
+				'contentType' => 0 === strcasecmp( 'text/html', $medientyp ) ? 'HTML' : 'Text',
 				'content'     => (string) $mailer->Body,
 			),
 			'from'         => self::adresse( $postfach, $name ),
